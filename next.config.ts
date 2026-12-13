@@ -6,6 +6,8 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   output: "export",
+  // Stop `next dev` from writing AGENTS.md / CLAUDE.md into the working tree.
+  agentRules: false,
   trailingSlash: true,
   turbopack: {
     root: projectRoot,
