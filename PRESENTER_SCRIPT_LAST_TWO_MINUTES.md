@@ -14,7 +14,7 @@ Start on **Atlas viewer → Heart MRI**. Select **P**, then **QRS**.
 
 Switch to **Brain MRI**, drag the slice slider, then change **Native T1** to **DKT groups**.
 
-> The same interface opens a complete 256-cubed LEMON MRI volume and its released tissue and cortical labels directly in the browser. This is slice-level data, not a screenshot, and the selector changes real public records.
+> This LEMON MRI volume has 256 slices. The viewer overlays tissue and cortical labels generated locally from the public scan. The selector switches between records.
 
 ### 1:20–1:34 — Skeleton and whole body
 
@@ -34,31 +34,31 @@ Point to the boundary line, then click **Results**.
 
 > A single biological-age score hides structure. We split a real ECG into P, AV, QRS, and ST–T clocks. A captures their shared movement, D captures how far they disagree, and q preserves the signed direction of that disagreement.
 
-Press **Next**.
+Select **02 Locked null**.
 
-### 1:52–2:03 — Slide 02: Distance was not enough.
+### 1:52–2:03 — Slide 02 — The mortality test was null.
 
-> We first tested the obvious hypothesis: does greater disagreement predict mortality? In 74,715 ECGs, it did not. The hazard ratio was 1.010, the confidence interval crossed one, and p was .478. We keep that null visible because it changed the question.
+> In 74,715 CODE-15 cases, the prespecified mortality test for clock disagreement was null. The hazard ratio was 1.010 per standard deviation, with a confidence interval crossing one.
 
-Press **Next**.
+Select **03 Direction**.
 
 ### 2:03–2:16 — Slide 03: The perturbation supplied an arrow.
 
 > Distance alone had thrown away direction. A randomized ion-channel perturbation supplied an arrow: IKr blockade produced a stable signed pattern, with bootstrap cosine .941 and 99.99 percent sign stability. We present it as mechanistic and exploratory—not as a clinical endpoint.
 
-Press **Next**.
+Select **04 Transport**.
 
 ### 2:16–2:29 — Slide 04: Frozen first. Then transported.
 
 > We froze that direction before taking it to an external cohort. The marginal association was null. After adjustment, the frozen direction carried conditional information about a physician-assigned QT-extension label: odds ratio 1.225 per standard deviation. It is not a diagnostic claim and it is not a replacement for QTc.
 
-Press **Next**.
+Select **05 Atlas**.
 
 ### 2:29–2:43 — Slide 05: One coordinate question, across scales.
 
 > We then asked whether the same coordinate principle travels across scale. Separate cohorts let us inspect disagreement across brain MRI, skeleton and organ systems, movement, and regulatory genomics. The atlas connects the question—not the identities of the participants.
 
-Press **Next**.
+Select **06 Boundary**.
 
 ### 2:43–2:55 — Slide 06: An atlas now. A whole-person vector later.
 

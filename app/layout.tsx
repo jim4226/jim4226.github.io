@@ -12,14 +12,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Explore ECG age clocks and MRI and CT scans from independent cohorts. The prespecified CODE-15 test of clock disagreement and mortality was null.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://jim4226.github.io"),
   title: {
     default: "HumanVector Atlas — From Clocks to Coordinates",
     template: "%s · HumanVector Atlas",
   },
-  description:
-    "An interactive, cross-cohort evidence atlas exploring electrical, brain, skeletal, organ, motion, and genomic aging coordinates.",
+  description,
   applicationName: "HumanVector Atlas",
   keywords: [
     "biological age",
@@ -30,15 +32,14 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "HumanVector Atlas — From clocks to coordinates",
-    description:
-      "Explore real ECG records, frozen coordinate outputs, and an honest cross-cohort evidence story.",
+    description,
     type: "website",
     images: [{ url: "/og.png", width: 1672, height: 941, alt: "HumanVector Atlas — real scans, named structures, visible boundaries" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "HumanVector Atlas",
-    description: "Real ECG records. Hidden coordinates. Honest cross-cohort evidence.",
+    description,
     images: ["/og.png"],
   },
   icons: {

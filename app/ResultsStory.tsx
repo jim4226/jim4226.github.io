@@ -387,7 +387,7 @@ export default function ResultsStory({ profiles }: ResultsStoryProps) {
           <a href={`/results${participantQuery}`}>Presenter deck</a>
           <a href="/papers/from-clocks-to-coordinates-full-paper.pdf" target="_blank" rel="noreferrer">Full paper</a>
           <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief</a>
-          <a href="https://github.com/jim4226/ClaudeScienceHackathon_2026" target="_blank" rel="noreferrer">Research repo</a>
+          <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo</a>
         </nav>
         <span className="story-research-pill">Research use only</span>
       </header>
@@ -476,9 +476,9 @@ export default function ResultsStory({ profiles }: ResultsStoryProps) {
         <section className="story-section result-null-section" id="story-null" aria-labelledby="story-null-heading">
           <div className="story-section-intro">
             <span className="result-section-number">03 · LOCKED CONFIRMATORY NULL</span>
-            <h2 id="story-null-heading">Distance was not enough.</h2>
+            <h2 id="story-null-heading">The mortality test was null.</h2>
             <p>
-              In the single preregistered, firewall-protected mortality reveal, D added no information beyond age, sex, the shared axis A, and a whole-ECG age clock.
+              In the held-out CODE-15 sample, the prespecified test found no significant association between disagreement (D) and mortality after adjustment for age, sex, the shared axis A and whole-ECG age.
             </p>
           </div>
           <NullFigure />
@@ -503,12 +503,12 @@ export default function ResultsStory({ profiles }: ResultsStoryProps) {
             <aside className="result-direction-metrics">
               <div><span>Bootstrap direction</span><strong>cos<sub>Σ</sub> 0.941</strong><small>95% CI 0.635–0.998</small></div>
               <div><span>Sign stability</span><strong>99.99%</strong><small>9,999 / 10,000 participant bootstraps</small></div>
-              <div><span>Permutation</span><strong>p = 0.033</strong><small>nominal; Holm-adjusted p = 0.069</small></div>
+              <div><span>Manuscript p. 7</span><strong>Holm p = 0.069</strong><small>nominal p = 0.034</small></div>
               <div><span>Held mechanism</span><strong>+0.835</strong><small>quinidine; 95% CI 0.514–1.190</small></div>
             </aside>
           </div>
           <p className="result-caveat">
-            The direction derivation is exploratory. Quinidine was measured in the same crossover cohort; it is held-mechanism support, not an independent external validation.
+            The direction is exploratory. Quinidine came from the same crossover cohort. The <a href="https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/perturbation/PERTURBATION_TRANSPORT_LOCK.json#L243-L254"><u>frozen protocol</u></a> records a different nominal permutation p of 0.0326.
           </p>
         </section>
 

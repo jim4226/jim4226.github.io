@@ -1,8 +1,41 @@
 # HumanVector Atlas
 
-An interactive web companion to the paper **From Clocks to Coordinates**. It shows real public ECG, MRI and CT data in the browser (a 3D heart, full brain MRI volumes, CT-derived skeleton and whole-body meshes) next to the paper's aggregate results, with the scientific limits of each result stated beside it.
+Does disagreement among four phase-specific ECG age estimates add information about mortality beyond age, sex, shared aging and whole-ECG age? **The prespecified test was null.** In the held-out CODE-15 sample (74,715 complete cases, 2,583 deaths), the adjusted hazard ratio per standard deviation of disagreement was **1.010** (95% CI 0.983–1.039, likelihood-ratio p = 0.478).
 
-**Live site:** https://jim4226.github.io/ · **Full paper (PDF, 54 pages):** [from-clocks-to-coordinates-full-paper.pdf](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf) · **Short brief (PDF, 6 pages):** [judge brief](https://jim4226.github.io/papers/from-clocks-to-coordinates-judge-brief.pdf) · **Research code:** [jim4226/ClaudeScienceHackathon_2026](https://github.com/jim4226/ClaudeScienceHackathon_2026)
+[See the null result](https://jim4226.github.io/results/?slide=null) · [Explore an ECG](https://jim4226.github.io/participant/) · [Open the Atlas](https://jim4226.github.io/) · [Full paper](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf) · [Research code](https://github.com/jim4226/humanvector-ecg-age-clocks) · [Claim ledger](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md)
+
+Explore three PTB-XL ECGs and their frozen model outputs alongside reference anatomy and aggregate results. **The ECG, MRI and CT records come from independent cohorts.** Switching views cannot track a single patient across modalities. See [data provenance and terms](ASSET_PROVENANCE.md). The Atlas is for research only.
+
+Jaron Mohammed designed the study, developed software, analyzed the data and wrote the [manuscript](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf#page=42). [Claude assisted](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/CLAUDE_SCIENCE_METHODS.md) with hypothesis development, implementation, analysis and review. It also helped build the Atlas and label the evidence.
+
+## Quickstart
+
+Use **Node.js 22.13 or newer** and npm. The examples and aggregate results ship in `public/` and `app/data/`. No API keys or separate research downloads are required. The build fetches Google Fonts.
+
+```bash
+git clone https://github.com/jim4226/jim4226.github.io.git
+cd jim4226.github.io
+npm ci
+npm run dev        # open http://localhost:3000
+```
+
+## Checks
+
+Stop the development server, then run the same checks as [Pages CI](.github/workflows/pages.yml).
+
+```bash
+npm run lint
+npm run build      # type checks and exports the three routes to out/
+npm start          # serves out/ using npx serve
+```
+
+`npm test` is an alias for the build. There is no separate unit suite. Open `/results/?slide=null` and check the estimate and interval against the [CODE-15 result](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/reveal/CODE_CONFIRMATORY_RESULT.md). The build reproduces the viewer only. To check the frozen scorer and evidence files, follow the [research reproduction guide](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/REPRODUCE.md).
+
+## Explore and share
+
+- [Atlas viewer](https://jim4226.github.io/) lets you rotate a five-surface heart model, browse four brain MRI volumes and inspect 63 skeletal or 115 whole-body CT structures.
+- [Participant](https://jim4226.github.io/participant/) shows a lead-II trace and the phase clocks for each ECG. **A** measures the shared shift, **D** measures disagreement and **q** retains its direction.
+- [Results](https://jim4226.github.io/results/) has six slides. Use the arrow keys to step through the evidence. Copy the address to share a specific step, or open the [full narrative](https://jim4226.github.io/results/?view=full).
 
 ![Participant page: a real PTB-XL ECG with its subsystem clocks and A/D coordinates](docs/screenshots/participant.png)
 
@@ -10,66 +43,35 @@ An interactive web companion to the paper **From Clocks to Coordinates**. It sho
 
 Screenshots taken from a local production build (`npm run build`) of this repository.
 
-This is a **cross-cohort evidence atlas**, not a multimodal patient digital twin: the ECG, MRI, CT, NHANES, motion and genomics panels come from independent datasets, not from one person.
-
-## Quickstart
-
-Requires **Node.js 22.13 or newer** (see `engines` in `package.json`). No API keys, accounts or data downloads are needed: all data the site uses is committed under `public/` and `app/data/` (about 27 MB).
-
-```bash
-git clone https://github.com/jim4226/jim4226.github.io.git
-cd jim4226.github.io
-npm ci             # install exact versions from package-lock.json (about 1 minute)
-npm run dev        # dev server at http://localhost:3000
-```
-
-Production build (static export, the same one GitHub Pages serves):
-
-```bash
-npm run build      # writes the static site to out/
-npm start          # serves out/ with `npx serve` (fetches `serve` on first run)
-```
-
-Any static file server works for `out/`, for example `python3 -m http.server 3000 -d out`.
-
-## Checks
-
-There is no unit-test suite. The checks CI runs are lint and a full static build:
-
-```bash
-npm run lint       # ESLint (eslint-config-next)
-npm run build      # Next.js type check + static export; `npm test` is an alias for this
-```
-
-## What to look at
-
-1. `/` (Atlas viewer): switch between a five-surface MRI-segmented heart, four complete 256³ LEMON brain MRI volumes (T1, six-class Atropos tissue, DKT groups), a 63-part CT skeleton and a 115-structure whole-body CT.
-2. `/participant/`: three real, de-identified PTB-XL ECGs with their lead-II trace, subsystem clocks, A/D geometry and signed q coordinates.
-3. `/results/`: a six-slide evidence deck (arrow keys, numbered rail or Previous/Next), each slide showing a result together with its limits.
-
 ## Status and scientific limits
 
 - The three ECG profiles contain real ECG inputs and frozen HeartVector outputs only. Every other modality is separate-cohort evidence.
-- The 3D heart is four chamber surfaces plus an epicardial surface, manually segmented from a separate 1.5 T MRI. Phase colours are explanatory overlays, not voltage measurements or an ECG reconstruction.
-- The LEMON volumes are different participants, not before/after scans. Displayed ages are source age bins; model-derived brain age is labelled separately.
-- Skeleton and whole-body meshes come from one TotalSegmentator CT subject (`s1045`). Their colours are cross-sectional volume–age correlations from 1,227 CT exams, not that subject's disease map or an ageing trajectory.
-- The external QT-label association is conditional (the marginal association was null). The site makes no diagnostic claim.
-- Motion is a prespecified null result; Skeletome is a prospective hypothesis screen.
+- The four chamber surfaces and epicardium come from a separate 1.5 T MRI. Phase colors illustrate anatomy. They do not measure voltage or reconstruct an ECG.
+- Each LEMON volume comes from a different participant. The viewer distinguishes source age ranges from model-derived brain age.
+- The skeleton and whole-body meshes share one TotalSegmentator CT record (`s1045`). Colors show cross-sectional volume–age correlations from 1,227 exams. They cannot show disease or aging in this individual.
+- Quinidine came from the same crossover cohort as dofetilide. In a separate cohort, the QT-label association appeared only after adjustment. The site makes no diagnostic claim.
+- The prespecified motion analysis was null. Skeletome screens hypotheses.
 
-## Headline numbers (from the paper, as shown on the site)
+## Results and sources
 
 | Result | Value |
 |---|---|
-| Confirmatory disagreement radius (NHANES) | HR 1.010, 95% CI 0.983–1.039, LRT p = .478; n = 74,715, 2,583 deaths (null) |
-| IKr perturbation direction | bootstrap median cosine 0.941, 99.99% sign stability; nominal permutation p = .033 |
-| External conditional association | OR 1.225/SD, 95% CI 1.10–1.364, p = 1.92 × 10⁻⁴; n = 44,550, 386 cases |
-| Brain (LEMON) | older D 0.517 vs young D 0.340; difference +0.177, p = 4.3 × 10⁻⁸, d = 0.844; n = 220 |
+| Prespecified ECG disagreement test (CODE-15) | HR 1.010 per SD, 95% CI 0.983–1.039, LRT p = .478 in 74,715 complete cases, 2,583 deaths (null) |
+| Exploratory IKr perturbation direction | bootstrap median cosine 0.941, 99.99% sign stability, Holm-adjusted p = .069 in the manuscript |
+| QT-extension label (Chapman–Shaoxing/Ningbo) | marginal OR 1.00, adjusted OR 1.225/SD, 95% CI 1.10–1.364, p = 1.92 × 10⁻⁴ in 44,550 records, 386 cases |
+| Brain (LEMON) | older D 0.517 vs young D 0.340, difference +0.177, p = 4.3 × 10⁻⁸, d = 0.844 in 220 participants |
 | CT atlas | volume-only age MAE 8.56 years, R² = .432 in 1,227 exams |
-| NHANES organ systems | A_body HR 1.206, D_body HR 1.213; cross-validated C-index 0.8127 → 0.8262 → 0.8304 |
+| NHANES organ systems | A_body HR 1.206, D_body HR 1.213, cross-validated C-index 0.8127 → 0.8262 → 0.8304 |
 | Motion reserve test | OR 1.10, 95% CI 0.99–1.23, p = .070 (prespecified null) |
-| Skeletome | 1,955 HAR substitutions screened, 722 retained; matched enrichment p = .24 (null) |
+| Skeletome | 1,955 HAR substitutions screened, 722 retained, matched enrichment p = .24 (null) |
 
-The paper is the authoritative source for methods and full results.
+The exploratory IKr analysis has two reported nominal permutation values. [Manuscript page 7](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf#page=7) gives p = .034 and Holm-adjusted p = .069. The [frozen protocol](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/perturbation/PERTURBATION_TRANSPORT_LOCK.json#L243-L254) records p = .0326. The sources do not establish why these differ. This analysis is separate from the prespecified mortality test.
+
+## Citation
+
+Mohammed J. [*From Clocks to Coordinates: Controlled Human Perturbations Reveal Hidden Directions in ECG Biological Age*](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf). Research manuscript, July 13, 2026.
+
+The [release record](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/HACKATHON_PROVENANCE.md) identifies the 54-page manuscript as the canonical submission. Its original repository link is preserved in the sealed PDF. Use the [current repository](https://github.com/jim4226/humanvector-ecg-age-clocks) for code. The [six-page brief](https://jim4226.github.io/papers/from-clocks-to-coordinates-judge-brief.pdf) is a historical summary.
 
 ## Project layout
 
@@ -101,11 +103,11 @@ PRESENTER_SCRIPT_LAST_TWO_MINUTES.md click-by-click demo script
 
 ## Licence and data attribution
 
-The code is MIT-licensed (see [`LICENSE`](LICENSE)). The shipped data assets keep their own terms:
+The [MIT license](LICENSE) applies to code. Each dataset retains its own terms.
 
-- ECG examples: [PTB-XL v1.0.3](https://physionet.org/content/ptb-xl/1.0.3/), PhysioNet, DOI [10.13026/kfzx-aw45](https://doi.org/10.13026/kfzx-aw45), CC BY 4.0.
-- Heart meshes: Four-Chamber Human Heart Model (CardioMechanics), Zenodo, DOI [10.5281/zenodo.5573921](https://doi.org/10.5281/zenodo.5573921), CC BY-NC 4.0 (noncommercial use only).
-- CT meshes and association metadata: [TotalSegmentator v2 dataset](https://zenodo.org/records/10047292), CC BY 4.0.
-- Brain MRI: [MPI-LEMON release on INDI](https://fcon_1000.projects.nitrc.org/indi/retro/MPI_LEMON.html), listed under PDDL; the Atropos and DKT volumes are locally generated derivatives.
+- **ECG examples** · [PTB-XL v1.0.3](https://physionet.org/content/ptb-xl/1.0.3/), PhysioNet, DOI [10.13026/kfzx-aw45](https://doi.org/10.13026/kfzx-aw45), CC BY 4.0.
+- **Heart meshes** · Four-Chamber Human Heart Model (CardioMechanics), Zenodo, DOI [10.5281/zenodo.5573921](https://doi.org/10.5281/zenodo.5573921), CC BY-NC 4.0 (noncommercial use only).
+- **CT meshes and association metadata** · [TotalSegmentator v2 dataset](https://zenodo.org/records/10047292), DOI [10.5281/zenodo.10047292](https://doi.org/10.5281/zenodo.10047292), CC BY 4.0.
+- **Brain MRI** · [MPI-LEMON release on INDI](https://fcon_1000.projects.nitrc.org/indi/retro/MPI_LEMON.html), listed under PDDL. The Atropos and DKT volumes are locally generated derivatives. See the [dataset paper](https://doi.org/10.1038/sdata.2018.308).
 
 [`ASSET_PROVENANCE.md`](ASSET_PROVENANCE.md) is the asset-by-asset record.

@@ -143,13 +143,13 @@ export default function AtlasDashboard() {
             <Link href={recordHref("/results", participant)}>Results</Link>
             <a href="/papers/from-clocks-to-coordinates-full-paper.pdf" target="_blank" rel="noreferrer">Full paper</a>
             <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief</a>
-            <a href="https://github.com/jim4226/ClaudeScienceHackathon_2026" target="_blank" rel="noreferrer">Research repo</a>
+            <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo</a>
           </nav>
           <span className="atlas-demo-status">Research use only</span>
         </header>
 
         <aside className="atlas-context-strip" aria-label="Cross-cohort record boundary">
-          <span><strong>Independent public records.</strong> Switching systems does not follow one patient across modalities.</span>
+          <span><strong>Independent cohorts.</strong> ECG and imaging records come from different people. <Link href="/results/?slide=null"><u>Prespecified ECG mortality test was null</u></Link>.</span>
           <span>{active.source} · {active.recordType}</span>
         </aside>
 

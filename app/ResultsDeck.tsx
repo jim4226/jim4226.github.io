@@ -44,10 +44,10 @@ const SLIDES = [
     ],
   },
   {
-    id: "null", number: "02", tab: "Locked null", title: "Distance was not enough.", seconds: 11,
+    id: "null", number: "02", tab: "Locked null", title: "The mortality test was null.", seconds: 11,
     beats: [
       { id: "result", label: "Estimate + interval", cue: "HR 1.010 sits near no effect, and its 95% interval crosses 1." },
-      { id: "context", label: "Why the null matters", cue: "With 74,715 cases, this was an informative null—not an underpowered shrug." },
+      { id: "context", label: "Why the null matters", cue: "The 95% interval excludes the development estimate of 1.049 per SD." },
     ],
   },
   {
@@ -169,7 +169,7 @@ function NullSlide({ beatIndex }: { beatIndex: number }) {
       <SlideHeading
         slide={slide}
         eyebrow="LOCKED CONFIRMATORY RESULT"
-        copy="The preregistered mortality reveal tested whether the unsigned disagreement radius added information beyond age, sex, A, and whole-ECG age."
+        copy="In CODE-15, the prespecified test found no significant association between clock disagreement and mortality after adjusting for age, sex, the shared axis and whole-ECG age."
         beat={beat}
         beatIndex={beatIndex}
       />
@@ -179,7 +179,7 @@ function NullSlide({ beatIndex }: { beatIndex: number }) {
           <span><small>Complete cases</small><strong>74,715</strong></span>
           <span><small>Deaths</small><strong>2,583</strong></span>
           <span><small>Median follow-up</small><strong>3.4 y</strong></span>
-          <p><strong>The hypothesis failed cleanly.</strong> The interval excluded an effect as large as the development estimate.</p>
+          <p>The 95% interval includes 1 and excludes the development estimate of 1.049 per SD.</p>
         </div>
       </section>
       <p className="deck-takeaway" data-focus-target="context" data-focus-active={beat.id === "context"}><strong>HR 1.00 means no added hazard.</strong> A 95% interval crossing 1 is compatible with no association.</p>
@@ -204,7 +204,7 @@ function DirectionSlide({ beatIndex }: { beatIndex: number }) {
         <div className="deck-metric-ribbon" data-focus-target="robustness" data-focus-active={beat.id === "robustness"} aria-label="Direction robustness summary">
           <span><small>Bootstrap cosine</small><strong>0.941</strong><em>95% CI 0.635–0.998</em></span>
           <span><small>Sign stability</small><strong>99.99%</strong><em>9,999 / 10,000</em></span>
-          <span><small>Permutation</small><strong>p = .033</strong><em>Holm p = .069</em></span>
+          <span><small>Manuscript p. 7</small><strong>Holm p = .069</strong><em>Nominal p = .034</em></span>
         </div>
       </section>
       <p className="deck-caveat" data-focus-target="robustness" data-focus-active={beat.id === "robustness"}>Exploratory result. Quinidine comes from the same crossover cohort, so it is held-mechanism support—not independent validation.</p>
@@ -630,8 +630,13 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
         }
         @media (max-width: 720px) {
           .results-deck { padding: 7px; }
-          .deck-window { min-height: calc(100vh - 14px); }
-          .deck-titlebar { padding: 9px; gap: 9px; }
+          .deck-window { min-height: calc(100vh - 14px); grid-template-columns: minmax(0,1fr); }
+          .deck-titlebar { padding: 9px; gap: 9px; grid-template-columns: minmax(0,1fr); }
+          .deck-header-links { gap: 4px 12px; flex-wrap: wrap; }
+          .deck-header-links a { padding: 6px 0; }
+          .deck-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; }
+          .deck-tab { min-height: 40px; padding-inline: 6px; gap: 6px; }
+          .deck-visual-frame { grid-template-columns: minmax(0,1fr); overflow-x: auto; }
           .deck-brand span { display: none; }
           .deck-stage { padding: 7px; }
           .deck-slide { min-height: 0; padding: 22px 15px; }
@@ -648,7 +653,7 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
           .deck-atlas-grid { grid-template-columns: 1fr; }
           .deck-atlas-card.brain,.deck-atlas-card.ct,.deck-atlas-card.organ,.deck-atlas-card.motion,.deck-atlas-card.deep-time { grid-column: auto; }
           .deck-cohort-boundary { align-items: flex-start; flex-direction: column; gap: 5px; }
-          .deck-controls { grid-template-columns: auto 1fr auto; }
+          .deck-controls { grid-template-columns: auto 1fr auto; padding: 7px; gap: 6px; }
           .deck-control-status { justify-content: center; }
           .deck-control-status span { display: none; }
           .deck-slide[data-guided="true"] [data-focus-target] { opacity:.72; }
@@ -672,7 +677,7 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
             <Link href={queryHref("/results", { view: "full", participant: selectedParticipant })}>Evidence</Link>
             <a href="/papers/from-clocks-to-coordinates-full-paper.pdf" target="_blank" rel="noreferrer">Full paper</a>
             <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief</a>
-            <a href="https://github.com/jim4226/ClaudeScienceHackathon_2026" target="_blank" rel="noreferrer">Research repo</a>
+            <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo</a>
           </nav>
         </header>
 

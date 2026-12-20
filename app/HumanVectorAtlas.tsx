@@ -340,13 +340,13 @@ export default function HumanVectorAtlas({ profiles }: { profiles: Profile[] }) 
             <Link href={`/results?participant=${selected.id}`}>Results</Link>
             <a href="/papers/from-clocks-to-coordinates-full-paper.pdf" target="_blank" rel="noreferrer">Full paper</a>
             <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief</a>
-            <a href="https://github.com/jim4226/ClaudeScienceHackathon_2026" target="_blank" rel="noreferrer">Research repo</a>
+            <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo</a>
           </nav>
           <span className="atlas-demo-status">Research use only</span>
         </header>
 
         <aside className="atlas-context-strip" aria-label="Cross-cohort record boundary">
-          <span><strong>Participant record boundary.</strong> This workspace contains a real PTB-XL ECG; anatomy panels are literature-derived reference context.</span>
+          <span><strong>Participant record boundary.</strong> The ECG comes from PTB-XL. The MRI and CT panels show separate reference records.</span>
           <span>{selected.source} · {selected.beats} aligned beats</span>
         </aside>
 
