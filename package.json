@@ -7,13 +7,18 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/check-export.mjs",
     "start": "npx serve out",
     "test": "npm run build",
+    "test:browser": "node scripts/check-browser.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/space-grotesk": "5.3.1",
+    "@fontsource/syncopate": "5.3.1",
     "@google/model-viewer": "^4.1.0",
+    "geist": "1.10.0",
     "next": "16.3.0",
     "nifti-reader-js": "^0.8.0",
     "react": "19.2.6",
@@ -28,6 +33,7 @@
     "@types/three": "^0.172.0",
     "eslint": "9.39.4",
     "eslint-config-next": "16.3.0",
+    "playwright": "1.62.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3"
   },

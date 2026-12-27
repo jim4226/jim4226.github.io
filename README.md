@@ -10,10 +10,10 @@ Jaron Mohammed designed the study, developed software, analyzed the data and wro
 
 ## Quickstart
 
-Use **Node.js 22.13 or newer** and npm. The examples and aggregate results ship in `public/` and `app/data/`. No API keys or separate research downloads are required. The build fetches Google Fonts.
+Use **Node.js 22.13 or newer** and npm. The examples and aggregate results ship in `public/` and `app/data/`. No API keys or separate research downloads are required. The build bundles fonts from pinned npm packages.
 
 ```bash
-git clone https://github.com/jim4226/jim4226.github.io.git
+git clone -b fix/atlas-visitor-journey https://github.com/jim4226/jim4226.github.io.git
 cd jim4226.github.io
 npm ci
 npm run dev        # open http://localhost:3000
@@ -28,6 +28,14 @@ npm run lint
 npm run build      # type checks and exports the three routes to out/
 npm start          # serves out/ using npx serve
 ```
+
+For the optional browser check, run `npx playwright install chromium` once or point
+`CHROME_PATH` at an existing Chromium or Chrome executable. After `npm run build`,
+run `npm run test:browser`. It serves files from `out/` in memory and fails on a missing
+or remote asset. It follows the Atlas links at four widths, checks for overlapping
+controls, selects an ECG, clears an empty search, changes the electrical phase
+and opens the prespecified null result. The build also checks exported navigation
+files and adds flat page segments when Windows exports them in subdirectories.
 
 `npm test` is an alias for the build. There is no separate unit suite. Open `/results/?slide=null` and check the estimate and interval against the [CODE-15 result](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/reveal/CODE_CONFIRMATORY_RESULT.md). The build reproduces the viewer only. To check the frozen scorer and evidence files, follow the [research reproduction guide](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/REPRODUCE.md).
 

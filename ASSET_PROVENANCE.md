@@ -32,3 +32,10 @@ This file tracks every non-code asset shipped with the public HumanVector Atlas.
 - Confirm that every aggregate AABC or controlled-access result remains figure-only with no participant-level data.
 - Preserve all cross-cohort, reference-anatomy, conditional-result, and research-only disclosures.
 - Before each public deployment, rerun the build, verify every linked paper/repository URL, and review this record whenever an asset changes.
+
+## Interface fonts
+
+Fontsource provides the Latin subsets of Space Grotesk, JetBrains Mono and Syncopate.
+The `geist` package provides Geist Sans and Geist Mono. Syncopate uses Apache 2.0.
+The other four typefaces use the SIL Open Font License 1.1. The export includes
+the license texts in `font-licenses.txt`. See `package-lock.json` for versions.
