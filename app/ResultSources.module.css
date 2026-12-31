@@ -1,0 +1,105 @@
+.trigger, .bar button, .save button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 1px solid var(--deck-line-strong);
+  border-radius: 4px;
+  color: var(--deck-ink);
+  background: white;
+  font: 600 11px "JetBrains Mono", var(--font-geist-mono), monospace;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger {
+  justify-self: end;
+  color: #00644c;
+  background: var(--deck-mint-soft);
+  border-color: #a8d8cb;
+}
+
+.trigger:hover, .bar button:hover, .save button:hover {
+  background: #d3ede6;
+  color: #004d3a;
+}
+
+.trigger:focus-visible, .dialog :is(button,a):focus-visible {
+  outline: 3px solid var(--deck-blue);
+  outline-offset: 2px;
+}
+
+.dialog {
+  --pad: clamp(16px, 4vw, 29px);
+  width: min(546px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--deck-line);
+  border-radius: 7px;
+  overscroll-behavior: contain;
+  color: var(--deck-ink);
+  background: var(--deck-paper);
+  box-shadow: 0 20px 88px #191b2533;
+  scroll-padding-block: 84px 20px;
+}
+
+.dialog::backdrop { background: rgba(26, 26, 31, .46); }
+.dialog p { margin: 0; }
+.bar, .save {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px var(--pad);
+  background: var(--deck-wash);
+  border-bottom: 1px solid var(--deck-line);
+}
+
+.bar > span, .dialog h3 {
+  margin: 0;
+  color: #00644c;
+  font: 700 11px/1.4 "JetBrains Mono", var(--font-geist-mono), monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.bar button span { font-size: 19px; line-height: 1; }
+.body { padding: var(--pad); font-size: 15px; line-height: 1.5; }
+.dialog h2 { margin: 0; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; letter-spacing: -.04em; }
+.body .sample { margin: 9px 0 16px; color: var(--deck-soft); font-size: 13px; }
+.limit { margin: 18px 0 23px; padding: 13px 16px; border-left: 3px solid var(--deck-blue); background: #f5f5fd; }
+.limit h3 { color: #3636ac; margin-bottom: 6px; }
+.dialog ul { margin: 7px 0 0; list-style: none; padding: 0; }
+.dialog li { border-top: 1px solid var(--deck-line); }
+.dialog a {
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 9px;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.dialog a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dialog a span { color: #00644c; font-size: 17px; }
+.save { flex-wrap: wrap; justify-content: start; padding-top: 17px; border-top: 1px solid var(--deck-line); }
+.save button { background: var(--deck-ink); color: white; border-color: var(--deck-ink); min-height: 44px; }
+.save span { color: var(--deck-soft); font-size: 12px; }
+
+@media (max-width: 450px) {
+  .bar button, .trigger { min-height: 44px; padding-inline: 8px; gap: 4px; }
+  .trigger { font-size: 10px; }
+  .dialog a { min-height: 46px; }
+  .save { gap: 7px; }
+  .save button { width: 100%; }
+}

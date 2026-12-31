@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ResultSources from "./ResultSources";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   DirectionVectorFigure,
@@ -345,6 +346,7 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
       const target = event.target as HTMLElement | null;
       if (target?.matches("input, select, textarea, [contenteditable='true']")) return;
       if (event.key === "ArrowRight") {
@@ -376,7 +378,7 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
 
   const activeSlide = SLIDES[slideIndex];
   const activeBeat = activeSlide.beats[beatIndex] ?? activeSlide.beats[0];
-  const selectedParticipant = participant || profile.id;
+  const selectedParticipant = profile.id;
   const totalBeats = SLIDES.reduce((total, slide) => total + slide.beats.length, 0);
   const completedBeats = SLIDES.slice(0, slideIndex).reduce((total, slide) => total + slide.beats.length, 0) + beatIndex + 1;
   const progress = (completedBeats / totalBeats) * 100;
@@ -405,7 +407,7 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
           font-family: "Space Grotesk", var(--font-geist-sans), sans-serif;
         }
         .deck-window { width: min(1600px,100%); min-height: calc(100vh - 24px); margin: 0 auto; overflow: hidden; display: grid; grid-template-rows: auto auto 2px 1fr auto; background: var(--deck-paper); border: 1px solid var(--deck-line-strong); border-radius:7px; }
-        .deck-titlebar { min-height: 62px; padding: 0 clamp(20px,3vw,46px); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; border-bottom: 1px solid var(--deck-line); }
+        .deck-titlebar { min-height: 62px; padding: 0 clamp(20px,3vw,46px); display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 22px; border-bottom: 1px solid var(--deck-line); }
         .deck-brand { width:fit-content; color:var(--deck-ink); }
         .deck-brand strong { font-family: "Syncopate", sans-serif; font-size: 10px; font-weight:600; letter-spacing: .18em; white-space: nowrap; }
         .deck-header-links { height:100%; display: flex; align-items:center; gap: 30px; }
@@ -628,12 +630,14 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
           .deck-boundary-slide blockquote { padding:10px 14px; }
           .deck-controls { min-height:42px; padding-block:5px; }
         }
+        @media (max-width: 900px) {
+          .deck-titlebar { padding: 9px; gap: 9px; grid-template-columns: minmax(0,1fr) auto; }
+          .deck-header-links { grid-area: 2 / 1 / 3 / -1; gap: 4px 12px; flex-wrap: wrap; }
+          .deck-header-links a { padding: 6px 0; }
+        }
         @media (max-width: 720px) {
           .results-deck { padding: 7px; }
           .deck-window { min-height: calc(100vh - 14px); grid-template-columns: minmax(0,1fr); }
-          .deck-titlebar { padding: 9px; gap: 9px; grid-template-columns: minmax(0,1fr); }
-          .deck-header-links { gap: 4px 12px; flex-wrap: wrap; }
-          .deck-header-links a { padding: 6px 0; }
           .deck-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; }
           .deck-tab { min-height: 40px; padding-inline: 6px; gap: 6px; }
           .deck-visual-frame { grid-template-columns: minmax(0,1fr); overflow-x: auto; }
@@ -679,6 +683,7 @@ export default function ResultsDeck({ profiles }: ResultsDeckProps) {
             <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief</a>
             <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo</a>
           </nav>
+          <ResultSources result={activeSlide.id} profile={profile} />
         </header>
 
         <nav className="deck-tabs" role="tablist" aria-label="Result slides">

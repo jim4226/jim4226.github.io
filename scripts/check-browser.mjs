@@ -23,6 +23,52 @@ async function checkBoxes(locator, count, width) {
   }
 }
 
+async function checkTrace(page, width, { slide, finding, caveat, source, paperPage, nLinks, save }) {
+  const trigger = page.getByRole("button", { name: "Trace result" });
+  const dialog = page.getByRole("dialog");
+  const before = page.url();
+  await checkBoxes(page.locator(".deck-titlebar > button, .deck-header-links a, .deck-brand"), 7, width);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await dialog.waitFor();
+  assert(await dialog.getByRole("heading", { level: 2 }).isVisible());
+  assert.match(await dialog.innerText(), finding);
+  assert.match(await dialog.innerText(), caveat);
+  assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Source panel overflows");
+  const links = dialog.getByRole("link");
+  await checkBoxes(links, nLinks, width);
+  const urls = await links.evaluateAll(items => items.map(a => a.href));
+  assert(urls.some(url => url.includes(source)), "Missing source for " + slide);
+  assert(urls.includes(origin + "/papers/from-clocks-to-coordinates-full-paper.pdf#page=" + paperPage));
+  assert(existsSync(join(root, "papers/from-clocks-to-coordinates-full-paper.pdf")));
+  for (const url of urls.filter(url => url.startsWith("https://github.com/"))) {
+    assert.match(url, /\/blob\/[a-f0-9]{40}\//, "Source should refer to a specific revision");
+  }
+  for (const key of ["ArrowRight", "ArrowLeft", "End", "Home"]) {
+    await page.keyboard.press(key);
+    assert.equal(page.url(), before, "Deck moved while reading a source");
+  }
+  if (save) {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      dialog.getByRole("button", { name: "Save evidence note" }).click(),
+    ]);
+    assert.equal(download.suggestedFilename(), "humanvector-" + slide + ".md");
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    const note = Buffer.concat(chunks).toString();
+    assert.match(note, finding);
+    assert.match(note, caveat);
+    for (const url of urls) assert(note.includes(url), "Download omitted a source");
+    assert(!note.includes("private-query"), "Download included extraneous URL parameters");
+    if (slide.startsWith("question")) assert(note.includes("slide=question&participant=00420_hr"));
+    await download.delete();
+  }
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await trigger.evaluate(el => el === document.activeElement), "Focus did not return to the button");
+}
+
 async function check(browser, width) {
   const context = await browser.newContext({
     viewport: { width, height: 850 }, reducedMotion: "reduce", serviceWorkers: "block",
@@ -81,8 +127,35 @@ async function check(browser, width) {
     await page.getByRole("tab", { name: /locked null/i }).click();
     await page.getByRole("tabpanel", { name: /mortality test was null/i }).waitFor();
     await checkWidth();
+    await checkTrace(page, width, {
+      slide: "null", finding: /0\.983–1\.039/, caveat: /cannot rule out/,
+      source: "reveal_result.json", paperPage: 35, nLinks: 3, save: true,
+    });
+    await page.keyboard.press("ArrowRight");
+    await page.waitForURL(url => url.searchParams.get("beat") === "2");
+    if (width === 320 || width === 1360) {
+      await page.goto(origin + "/results/?slide=question&participant=00420_hr&extra=private-query");
+      await page.locator(".deck-visual-context").filter({ hasText: "00420_hr" }).waitFor();
+      await checkTrace(page, width, {
+        slide: "question-00420_hr", finding: /00420_hr/, caveat: /cannot establish accuracy/,
+        source: "ecgProfiles.json", paperPage: 33, nLinks: 3, save: true,
+      });
+      for (const result of [
+        { slide: "direction", finding: /0\.0326/, caveat: /Holm-adjusted p = 0\.069/,
+          source: "perturbation_direction_gate.csv", paperPage: 7, nLinks: 4 },
+        { slide: "transport", finding: /1\.225/, caveat: /0\.763–1\.136/,
+          source: "chapman_phenotype_test.csv", paperPage: 37, nLinks: 2 },
+        { slide: "atlas", finding: /s1045/, caveat: /cannot measure change/,
+          source: "ctBodyAssociations.json", paperPage: 30, nLinks: 5 },
+        { slide: "boundary", finding: /selected record/, caveat: /movement test was null/,
+          source: "CLAIM_TO_ARTIFACT_LEDGER.md", paperPage: 19, nLinks: 4 },
+      ]) {
+        await page.getByRole("tab", { name: new RegExp(result.slide, "i") }).click();
+        await checkTrace(page, width, result);
+      }
+    }
     assert.deepEqual(errors, []);
-    console.log("Atlas, filters, record selection, phase and results passed at " + width + "px.");
+    console.log("Atlas, filters, record selection, phase, results and evidence notes passed at " + width + "px.");
   } catch (err) {
     if (errors.length) console.error(errors);
     throw err;

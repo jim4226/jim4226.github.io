@@ -2,7 +2,7 @@
 
 Does disagreement among four phase-specific ECG age estimates add information about mortality beyond age, sex, shared aging and whole-ECG age? **The prespecified test was null.** In the held-out CODE-15 sample (74,715 complete cases, 2,583 deaths), the adjusted hazard ratio per standard deviation of disagreement was **1.010** (95% CI 0.983–1.039, likelihood-ratio p = 0.478).
 
-[See the null result](https://jim4226.github.io/results/?slide=null) · [Explore an ECG](https://jim4226.github.io/participant/) · [Open the Atlas](https://jim4226.github.io/) · [Full paper](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf) · [Research code](https://github.com/jim4226/humanvector-ecg-age-clocks) · [Claim ledger](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md)
+[Rotate the 3D CT and inspect the cohort](https://jim4226.github.io/jim4226/atlas/) · [See the null result](https://jim4226.github.io/results/?slide=null) · [Explore an ECG](https://jim4226.github.io/participant/) · [Open the Atlas](https://jim4226.github.io/) · [Full paper](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf) · [Research code](https://github.com/jim4226/humanvector-ecg-age-clocks) · [Claim ledger](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md)
 
 Explore three PTB-XL ECGs and their frozen model outputs alongside reference anatomy and aggregate results. **The ECG, MRI and CT records come from independent cohorts.** Switching views cannot track a single patient across modalities. See [data provenance and terms](ASSET_PROVENANCE.md). The Atlas is for research only.
 
@@ -13,7 +13,7 @@ Jaron Mohammed designed the study, developed software, analyzed the data and wro
 Use **Node.js 22.13 or newer** and npm. The examples and aggregate results ship in `public/` and `app/data/`. No API keys or separate research downloads are required. The build bundles fonts from pinned npm packages.
 
 ```bash
-git clone -b fix/atlas-visitor-journey https://github.com/jim4226/jim4226.github.io.git
+git clone -b feat/research-claim-lens https://github.com/jim4226/jim4226.github.io.git
 cd jim4226.github.io
 npm ci
 npm run dev        # open http://localhost:3000
@@ -34,7 +34,9 @@ For the optional browser check, run `npx playwright install chromium` once or po
 run `npm run test:browser`. It serves files from `out/` in memory and fails on a missing
 or remote asset. It follows the Atlas links at four widths, checks for overlapping
 controls, selects an ECG, clears an empty search, changes the electrical phase
-and opens the prespecified null result. The build also checks exported navigation
+and opens the prespecified null result. It checks the evidence panel on all six
+slides, including keyboard navigation, source paths, paper pages and the contents
+of downloaded notes. It does not request external sources. The build checks exported navigation
 files and adds flat page segments when Windows exports them in subdirectories.
 
 `npm test` is an alias for the build. There is no separate unit suite. Open `/results/?slide=null` and check the estimate and interval against the [CODE-15 result](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/reveal/CODE_CONFIRMATORY_RESULT.md). The build reproduces the viewer only. To check the frozen scorer and evidence files, follow the [research reproduction guide](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/REPRODUCE.md).
@@ -44,6 +46,23 @@ files and adds flat page segments when Windows exports them in subdirectories.
 - [Atlas viewer](https://jim4226.github.io/) lets you rotate a five-surface heart model, browse four brain MRI volumes and inspect 63 skeletal or 115 whole-body CT structures.
 - [Participant](https://jim4226.github.io/participant/) shows a lead-II trace and the phase clocks for each ECG. **A** measures the shared shift, **D** measures disagreement and **q** retains its direction.
 - [Results](https://jim4226.github.io/results/) has six slides. Use the arrow keys to step through the evidence. Copy the address to share a specific step, or open the [full narrative](https://jim4226.github.io/results/?view=full).
+
+### Audit a result
+
+In the Results deck, choose **Trace result**. Each slide identifies the sample,
+explains the inference and its limits, and links directly to the paper page and
+data files. Press Escape to return to the same point in the deck. **Save evidence
+note** downloads a Markdown copy with the limits and source links. The note
+includes the selected ECG ID only for the individual example.
+
+For example, the Direction slide distinguishes the raw permutation p-value in
+the [released gate](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/2214dcd86e156cc754d4cd77a3b36bed73ae1f50/electrical-body-clock/results/act1_ecg/perturbation/perturbation_direction_gate.csv)
+(0.0326) from the paper’s nominal and Holm-adjusted values (0.034 and 0.069).
+The available files do not explain the difference. This result remains exploratory.
+
+The [source map](app/data/resultSources.ts) pins GitHub files to specific revisions.
+When changing a figure, check its values and limits against those files and the
+bundled PDF before updating the links.
 
 ![Participant page: a real PTB-XL ECG with its subsystem clocks and A/D coordinates](docs/screenshots/participant.png)
 
