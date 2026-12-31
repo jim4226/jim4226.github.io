@@ -290,12 +290,15 @@ export default function HumanVectorAtlas({ profiles }: { profiles: Profile[] }) 
   }), [profiles, search, ageBand, sex, dBand]);
 
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("participant");
+    const parameters = new URLSearchParams(window.location.search);
+    const requested = parameters.get("participant");
+    const requestedPhase = phases.find(({ key }) => key === parameters.get("phase"));
     const nextId = requested && profiles.some((profile) => profile.id === requested)
       ? requested
       : profiles[0]?.id;
     const frame = window.requestAnimationFrame(() => {
       if (nextId) setSelectedId(nextId);
+      if (requestedPhase) setPhase(requestedPhase.key);
       setUrlReady(true);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -314,8 +317,9 @@ export default function HumanVectorAtlas({ profiles }: { profiles: Profile[] }) 
     if (!selected || !urlReady) return;
     const url = new URL(window.location.href);
     url.searchParams.set("participant", selected.id);
-    window.history.replaceState({}, "", `${url.pathname}?${url.searchParams.toString()}`);
-  }, [selected, urlReady]);
+    url.searchParams.set("phase", phase);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [phase, selected, urlReady]);
 
   if (!selected) return null;
 

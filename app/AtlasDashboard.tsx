@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import AnatomyExplorer from "./AnatomyExplorer";
 import BrainMRIExplorer from "./BrainMRIExplorer";
 import HeartExplorer from "./HeartExplorer";
+import styles from "./AtlasDashboard.module.css";
 
 type AtlasSystem = "heart" | "brain" | "skeleton" | "whole-body";
 
@@ -12,13 +13,12 @@ const SYSTEMS: Array<{
   id: AtlasSystem;
   index: string;
   label: string;
-  source: string;
-  recordType: string;
+  caption: string;
 }> = [
-  { id: "heart", index: "01", label: "HEART MRI", source: "CardioMechanics 1.5 T MRI", recordType: "five named surfaces" },
-  { id: "brain", index: "02", label: "BRAIN MRI", source: "LEMON MP2RAGE", recordType: "complete 256³ volumes" },
-  { id: "skeleton", index: "03", label: "SKELETON CT", source: "TotalSegmentator v2 · s1045", recordType: "63 named masks" },
-  { id: "whole-body", index: "04", label: "WHOLE-BODY CT", source: "TotalSegmentator v2 · s1045", recordType: "115 named masks" },
+  { id: "heart", index: "01", label: "Heart MRI", caption: "5 surfaces" },
+  { id: "brain", index: "02", label: "Brain MRI", caption: "4 volumes" },
+  { id: "skeleton", index: "03", label: "Skeleton CT", caption: "63 masks" },
+  { id: "whole-body", index: "04", label: "Whole-body CT", caption: "115 masks" },
 ];
 
 function parseSystem(value: string | null): AtlasSystem {
@@ -45,8 +45,8 @@ function recordHref(pathname: string, participant: string) {
   return `${pathname}?${new URLSearchParams({ participant }).toString()}`;
 }
 
-function ActiveExplorer({ system, guidedMotion }: { system: AtlasSystem; guidedMotion: boolean }) {
-  if (system === "heart") return <HeartExplorer guidedMotion={guidedMotion} />;
+function ActiveExplorer({ system, guidedMotion, participant }: { system: AtlasSystem; guidedMotion: boolean; participant: string }) {
+  if (system === "heart") return <HeartExplorer guidedMotion={guidedMotion} participant={participant} />;
   if (system === "brain") return <BrainMRIExplorer />;
   if (system === "whole-body") return <AnatomyExplorer initialMode="body" showModeToggle={false} guidedMotion={guidedMotion} />;
   return <AnatomyExplorer initialMode="skeleton" showModeToggle={false} guidedMotion={guidedMotion} />;
@@ -122,6 +122,7 @@ export default function AtlasDashboard() {
   const active = SYSTEMS.find((item) => item.id === system) ?? SYSTEMS[0];
 
   const chooseSystem = (nextSystem: AtlasSystem) => {
+    if (nextSystem === system) return;
     setSystem(nextSystem);
     const url = new URL(window.location.href);
     url.searchParams.set("system", nextSystem);
@@ -129,31 +130,27 @@ export default function AtlasDashboard() {
   };
 
   return (
-    <main className="atlas-dashboard" data-presentation-mode={guidedMotion}>
+    <main className={`atlas-dashboard ${styles.viewer}`} data-presentation-mode={guidedMotion}>
       <PresentationPointer enabled={guidedMotion} />
-      <div className="atlas-app-shell">
-        <header className="atlas-titlebar">
-          <Link className="atlas-wordmark" href={`/?system=${system}${participant ? `&participant=${encodeURIComponent(participant)}` : ""}`}>
-            <span className="atlas-product-name">HumanVector</span>
-            <small>Multimodal systems atlas</small>
+      <div className={styles.shell}>
+        <header className={styles.masthead}>
+          <Link className={styles.brand} href={recordHref("/", participant)} aria-label="HumanVector Atlas home">
+            <span>HumanVector</span> Atlas
           </Link>
-          <nav aria-label="Atlas pages">
-            <Link href={`/?system=${system}`} aria-current="page">Atlas viewer</Link>
+          <nav className={styles.pages} aria-label="Atlas pages">
+            <Link href={`/?system=${system}${participant ? `&participant=${encodeURIComponent(participant)}` : ""}`} aria-current="page">Atlas viewer</Link>
             <Link href={recordHref("/participant", participant)}>Participant</Link>
             <Link href={recordHref("/results", participant)}>Results</Link>
-            <a href="/papers/from-clocks-to-coordinates-full-paper.pdf" target="_blank" rel="noreferrer">Full paper</a>
-            <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief</a>
-            <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo</a>
           </nav>
-          <span className="atlas-demo-status">Research use only</span>
+          <nav className={styles.sources} aria-label="Research materials">
+            <a href="/papers/from-clocks-to-coordinates-full-paper.pdf" target="_blank" rel="noreferrer">Full paper ↗</a>
+            <a href="/papers/from-clocks-to-coordinates-judge-brief.pdf" target="_blank" rel="noreferrer">Judge brief ↗</a>
+            <a href="https://github.com/jim4226/humanvector-ecg-age-clocks" target="_blank" rel="noreferrer">Research repo ↗</a>
+          </nav>
+          <span className={styles.status}>Research only</span>
         </header>
 
-        <aside className="atlas-context-strip" aria-label="Cross-cohort record boundary">
-          <span><strong>Independent cohorts.</strong> ECG and imaging records come from different people. <Link href="/results/?slide=null"><u>Prespecified ECG mortality test was null</u></Link>.</span>
-          <span>{active.source} · {active.recordType}</span>
-        </aside>
-
-        <nav className="atlas-system-tabs" aria-label="Anatomical system">
+        <nav className={`atlas-system-tabs ${styles.systems}`} aria-label="Anatomical system">
           {SYSTEMS.map((item) => (
             <button
               key={item.id}
@@ -162,26 +159,28 @@ export default function AtlasDashboard() {
               aria-controls="atlas-active-viewer"
               onClick={() => chooseSystem(item.id)}
             >
-              {item.index} / {item.label}
+              <span aria-hidden="true">{item.index}</span> {item.label} <small>{item.caption}</small>
             </button>
           ))}
         </nav>
 
-        <section id="atlas-active-viewer" className="atlas-workspace" aria-label={`${active.label} viewer`}>
-          <ActiveExplorer system={system} guidedMotion={guidedMotion} />
+        <aside className={styles.context} aria-label="Cross-cohort record boundary">
+          <span><strong>Independent cohorts.</strong> ECGs and scans come from different people.</span>
+          <Link href="/results/?slide=null">The prespecified ECG mortality test was null <span aria-hidden="true">→</span></Link>
+        </aside>
+
+        <section id="atlas-active-viewer" className={styles.workspace} aria-label={`${active.label} viewer`}>
+          <ActiveExplorer system={system} guidedMotion={guidedMotion} participant={participant} />
         </section>
 
-        <footer className="atlas-footer">
-          <span>Real released inputs · reference anatomy · visible cohort boundaries</span>
-          <span>
+        <footer className={styles.footer}>
+          <span>HumanVector Atlas · Jaron Mohammed</span>
+          <nav aria-label="Dataset sources">
             <a href="https://physionet.org/content/ptb-xl/1.0.3/" target="_blank" rel="noreferrer">PTB-XL · CC BY 4.0</a>
-            {" · "}
             <a href="https://fcon_1000.projects.nitrc.org/indi/retro/MPI_LEMON.html" target="_blank" rel="noreferrer">LEMON</a>
-            {" · "}
-            <a href="https://zenodo.org/records/5573921" target="_blank" rel="noreferrer">CardioMechanics</a>
-            {" · "}
-            <a href="https://zenodo.org/records/10047292" target="_blank" rel="noreferrer">TotalSegmentator</a>
-          </span>
+            <a href="https://zenodo.org/records/5573921" target="_blank" rel="noreferrer">CardioMechanics · CC BY-NC 4.0</a>
+            <a href="https://zenodo.org/records/10047292" target="_blank" rel="noreferrer">TotalSegmentator · CC BY 4.0</a>
+          </nav>
         </footer>
       </div>
     </main>

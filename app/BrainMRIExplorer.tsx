@@ -282,8 +282,7 @@ export default function BrainMRIExplorer() {
     <section className="scan-explorer brain-explorer" aria-labelledby="brain-explorer-title">
       <div className="scan-topbar">
         <div>
-          <span className="scan-sequence">02 / BRAIN MRI</span>
-          <span><strong id="brain-explorer-title">Interactive structural scan</strong><small>LEMON MP2RAGE T1 · ANTs segmentation</small></span>
+          <span><strong id="brain-explorer-title">Brain anatomy</strong><small>LEMON MP2RAGE T1 · ANTs segmentation</small></span>
         </div>
         <label className="scan-record-select">
           <span>Reference record</span>
@@ -304,6 +303,13 @@ export default function BrainMRIExplorer() {
             <button type="button" aria-pressed={view === "tissue"} onClick={() => setView("tissue")}>Tissue</button>
             <button type="button" aria-pressed={view === "dkt"} onClick={() => setView("dkt")}>DKT</button>
           </div>
+          <select className="scan-mobile-region" aria-label="MRI segmentation region" disabled={view === "t1"}
+            value={view === "dkt" ? dktId : tissueId}
+            onChange={event => view === "dkt" ? setDktId(event.target.value) : setTissueId(event.target.value)}>
+            {(view === "dkt" ? manifest?.dktGroups : manifest?.tissues)?.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </select>
           <span>{view === "dkt" ? "Parcellation groups" : "Tissue classes"}</span>
           {(view === "dkt" ? manifest?.dktGroups : manifest?.tissues)?.map((item) => {
             const pressed = view === "dkt" ? dktId === item.id : tissueId === item.id;
@@ -323,7 +329,7 @@ export default function BrainMRIExplorer() {
               </button>
             );
           })}
-          <p>Scroll over the scan or drag the slice control. Every frame is rendered from the committed 3D NIfTI volume.</p>
+          <p>Scroll over the scan or drag the slider to move through all 256 slices.</p>
         </nav>
 
         <div className="scan-stage">
@@ -377,9 +383,9 @@ export default function BrainMRIExplorer() {
           </div>
 
           <div className="scan-proof">
-            <p><strong>Real MRI, not a screenshot.</strong> The canvas reads the complete T1 NIfTI and its co-registered Deep Atropos and DKT label volumes.</p>
+            <p><strong>How to read the layers.</strong> T1 shows MRI intensity. Deep Atropos tissue classes and DKT regions are computed labels aligned to this volume.</p>
           </div>
-          <div className="scan-boundary"><span>Reference MRI cohort</span><p>This LEMON scan is not the selected PTB-XL ECG participant or the TotalSegmentator CT subject.</p></div>
+          <div className="scan-boundary"><span>Reference MRI cohort</span><p>LEMON MRI, PTB-XL ECG and TotalSegmentator CT come from different people.</p></div>
           <a href="https://fcon_1000.projects.nitrc.org/indi/retro/MPI_LEMON.html" target="_blank" rel="noreferrer">MPI LEMON · PDDL · dataset record ↗</a>
         </aside>
       </div>

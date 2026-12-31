@@ -2,7 +2,6 @@
 
 import {
   Box3,
-  Color,
   DirectionalLight,
   DoubleSide,
   Group,
@@ -21,6 +20,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { orbitLoop } from "./orbitLoop";
 import bodyJson from "./data/ctBodyAssociations.json";
 import skeletonJson from "./data/ctSkeletonAssociations.json";
 
@@ -92,22 +92,18 @@ function styleSelection(root: Group | null, data: AssociationData, group: string
   root.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     const meta = data.structures[object.name];
-    const inGroup = Boolean(meta && group && meta.group === group);
-    const isStructure = Boolean(structure && object.name === structure);
+    const focused = structure ? object.name === structure : meta && meta.group === group;
     const baseMaterials = object.userData.baseMaterials as Material[] | undefined;
     const liveMaterials = materialList(object);
 
     liveMaterials.forEach((material, index) => {
       const base = baseMaterials?.[index];
       if (base) material.copy(base);
-      material.transparent = Boolean(group);
-      material.opacity = group ? (inGroup ? 1 : 0.1) : 1;
-      material.depthWrite = !group || inGroup;
-
-      if (material instanceof MeshStandardMaterial) {
-        material.emissive = new Color(isStructure ? "#fff1bd" : inGroup ? "#ef8d7e" : "#000000");
-        material.emissiveIntensity = isStructure ? 0.72 : inGroup ? 0.28 : 0;
-      }
+      // Selection changes visibility only. A red emissive tint would turn
+      // negative associations warm and conflict with the cohort legend.
+      material.transparent = Boolean(group && !focused);
+      material.opacity = material.transparent ? .085 : 1;
+      material.depthWrite = !material.transparent;
       material.needsUpdate = true;
     });
   });
@@ -116,8 +112,9 @@ function styleSelection(root: Group | null, data: AssociationData, group: string
 function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true, guidedMotion = false }: AnatomyExplorerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<Group | null>(null);
+  const redrawRef = useRef<(() => void) | null>(null);
   const kickRotationRef = useRef<(() => void) | null>(null);
-  const selectedGroupRef = useRef<string | null>(null);
+  const selectedGroupRef = useRef<string | null>(initialMode === "body" ? "heart" : null);
   const selectedStructureRef = useRef<string | null>(null);
   const [mode, setMode] = useState<AnatomyMode>(initialMode);
   const [selectedGroup, setSelectedGroup] = useState<string | null>(initialMode === "body" ? "heart" : null);
@@ -144,6 +141,7 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
     selectedGroupRef.current = selectedGroup;
     selectedStructureRef.current = selectedStructure;
     styleSelection(rootRef.current, dataset.data, selectedGroup, selectedStructure);
+    redrawRef.current?.();
   }, [dataset, selectedGroup, selectedStructure]);
 
   useEffect(() => {
@@ -151,16 +149,19 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
     if (!canvas) return;
 
     let disposed = false;
-    let animationFrame = 0;
     let pointerStart: { x: number; y: number } | null = null;
-    let rotationUntil = 0;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setLoadError(false);
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(43, 1, 0.1, 100_000);
     camera.up.set(0, 0, 1);
-    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    let renderer: WebGLRenderer;
+    try {
+      renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch {
+      const frame = window.requestAnimationFrame(() => setLoadError(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -179,16 +180,9 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
     controls.maxDistance = 10_000;
     controls.autoRotateSpeed = 0.45;
 
-    const kickRotation = () => {
-      if (!guidedMotion || reducedMotion) return;
-      rotationUntil = performance.now() + 5_500;
-    };
-    const stopRotation = () => {
-      rotationUntil = 0;
-      controls.autoRotate = false;
-    };
-    kickRotationRef.current = kickRotation;
-    controls.addEventListener("start", stopRotation);
+    const loop = orbitLoop(controls, guidedMotion, () => renderer.render(scene, camera));
+    redrawRef.current = loop.requestRender;
+    kickRotationRef.current = loop.kickRotation;
 
     const raycaster = new Raycaster();
     const pointer = new Vector2();
@@ -199,6 +193,7 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      loop.requestRender();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -239,7 +234,8 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
         controls.maxDistance = radius * 5;
         controls.update();
         styleSelection(root, dataset.data, selectedGroupRef.current, selectedStructureRef.current);
-        kickRotation();
+        loop.kickRotation();
+        loop.requestRender();
         setLoadedMode(mode);
       },
       undefined,
@@ -258,7 +254,8 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObject(rootRef.current, true).find((entry) => dataset.data.structures[entry.object.name]);
+      const hits = raycaster.intersectObject(rootRef.current, true).filter((entry) => dataset.data.structures[entry.object.name]);
+      const hit = hits.find((entry) => dataset.data.structures[entry.object.name].group === selectedGroupRef.current) ?? hits[0];
       if (!hit) return;
       const name = hit.object.name;
       const meta = dataset.data.structures[name];
@@ -266,26 +263,18 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
       selectedStructureRef.current = name;
       setSelectedGroup(meta.group);
       setSelectedStructure(name);
-      kickRotation();
+      loop.kickRotation();
     };
 
     canvas.addEventListener("pointerdown", onPointerDown);
     canvas.addEventListener("pointerup", onPointerUp);
 
-    const animate = () => {
-      controls.autoRotate = guidedMotion && !reducedMotion && performance.now() < rotationUntil;
-      controls.update();
-      renderer.render(scene, camera);
-      animationFrame = window.requestAnimationFrame(animate);
-    };
-    animate();
-
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(animationFrame);
+      loop.dispose();
+      redrawRef.current = null;
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointerup", onPointerUp);
-      controls.removeEventListener("start", stopRotation);
       observer.disconnect();
       controls.dispose();
       rootRef.current?.traverse((object) => {
@@ -321,14 +310,43 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
   };
 
   const rho = structureMeta?.rho ?? groupMeta?.rho ?? null;
+  const [low, high] = dataset.data.clim;
+  const position = (value: number) => 100 * (value - low) / (high - low);
+  // Anchor the coolwarm scale to each supplied association color and to
+  // both limits, which extend beyond the observed values in skeleton mode.
+  const colors = new Map(Object.values(dataset.data.structures).map(({ rho, color }) => [rho, color]));
+  const stops = [...colors].sort(([a], [b]) => a - b).map(([value, color]) => `${color} ${position(value)}%`);
+  const chooseLabel = (value: string) => {
+    if (!value.startsWith("mask:")) {
+      chooseGroup(value || null);
+      return;
+    }
+    const structure = value.slice(5);
+    chooseGroup(dataset.data.structures[structure].group);
+    selectedStructureRef.current = structure;
+    setSelectedStructure(structure);
+  };
 
   return (
     <section className="anatomy-explorer" aria-labelledby="anatomy-explorer-title">
       <div className="anatomy-topbar scan-topbar">
         <div>
-          <span className="scan-sequence" aria-hidden="true">03 / CT</span>
-          <span><strong id="anatomy-explorer-title">Scan-derived anatomy explorer</strong><small>TotalSegmentator v2 · reference CT s1045</small></span>
+          <span><strong id="anatomy-explorer-title">{mode === "skeleton" ? "Skeletal anatomy" : "Whole-body anatomy"}</strong><small>TotalSegmentator v2 · Reference CT s1045</small></span>
         </div>
+        {!showModeToggle && (
+          <label className="scan-record-select">
+            <span>Region or structure</span>
+            <select value={selectedStructure ? `mask:${selectedStructure}` : selectedGroup ?? ""} onChange={event => chooseLabel(event.target.value)}>
+              <option value="">All structures</option>
+              <optgroup label="Regions">
+                {dataset.data.groups.map(({ group }) => <option key={group} value={group}>{humanize(group)}</option>)}
+              </optgroup>
+              <optgroup label="Individual masks">
+                {Object.keys(dataset.data.structures).sort().map((name) => <option key={name} value={`mask:${name}`}>{humanize(name)}</option>)}
+              </optgroup>
+            </select>
+          </label>
+        )}
         {showModeToggle && (
           <div className="anatomy-mode-toggle" role="group" aria-label="Anatomy dataset">
             <button type="button" aria-pressed={mode === "skeleton"} onClick={() => changeMode("skeleton")}><span aria-hidden="true">01</span> Skeleton</button>
@@ -350,15 +368,21 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
               <span><strong>{humanize(item.group)}</strong><small>ρ {item.rho >= 0 ? "+" : ""}{item.rho.toFixed(3)}</small></span>
             </button>
           ))}
-          {mode === "body" && <p>Click any visible structure to inspect all 115 labels, including vessels and muscle groups.</p>}
+          {mode === "body" && <p>Select a structure on the model or choose any of the 115 masks by name.</p>}
         </nav>
 
         <div className="anatomy-stage">
-          <div className="anatomy-stage-label"><span aria-hidden="true">360°</span><span>Drag to rotate · scroll to zoom · click a structure</span></div>
+          {!loadError && <div className="anatomy-stage-label"><span aria-hidden="true">360°</span><span>Drag to rotate · Pinch or scroll to zoom</span></div>}
           <canvas ref={canvasRef} aria-label={`Interactive ${mode === "skeleton" ? "63-part skeleton" : "115-structure whole-body"} segmentation from reference CT subject s1045`} />
           {!loadError && loadedMode !== mode && <div className="anatomy-loading"><i /><span>Loading real segmented geometry…</span></div>}
-          {loadError && <div className="anatomy-loading anatomy-error"><span>The 3D mesh could not be loaded.</span></div>}
-          <div className="anatomy-scale"><span>ρ −0.344</span><i /><span>ρ +0.344</span></div>
+          {loadError && <div className="anatomy-loading anatomy-error"><span>The 3D mesh could not be loaded. Select a region to inspect the cohort data.</span></div>}
+          <div className="anatomy-scale">
+            <span>ρ {low.toFixed(3)}</span>
+            <i style={{ position: "relative", background: `linear-gradient(90deg, #3b4cc0, ${stops.join(", ")}, #b40426)` }}>
+              {rho !== null && <b style={{ left: `${position(rho)}%` }} />}
+            </i>
+            <span>ρ +{high.toFixed(3)}</span>
+          </div>
         </div>
 
         <aside className="anatomy-detail" aria-live="polite">
@@ -375,12 +399,11 @@ function AnatomyExplorerInner({ initialMode = "skeleton", showModeToggle = true,
 
           <div className="anatomy-association">
             <span style={{ background: structureMeta?.color ?? groupStructures[0]?.[1].color ?? "#80b7d4" }} />
-            <p>{rho === null ? "Original association colors are preserved on every structure." : `${rho >= 0 ? "Positive" : "Negative"} cross-sectional volume–age association.`}</p>
+            <p>{rho === null ? "Blue shows negative volume–age correlations. Red shows positive ones." : `${rho >= 0 ? "Positive" : "Negative"} cross-sectional volume–age association.`}</p>
           </div>
 
           <div className="anatomy-proof">
-            <span aria-hidden="true">PROOF</span>
-            <p><strong>Not an illustration.</strong> The geometry was generated from a multi-label CT mask; the color is a separate population statistic projected onto that anatomy.</p>
+            <p><strong>One scan, 1,227 exams.</strong> The surfaces come from CT s1045. Color shows how volume and age correlate across the cohort. It cannot show change over time in this individual.</p>
           </div>
           <a href="https://zenodo.org/records/10047292" target="_blank" rel="noreferrer">Dataset record · CC BY 4.0 ↗</a>
         </aside>

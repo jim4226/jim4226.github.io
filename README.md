@@ -34,9 +34,13 @@ For the optional browser check, run `npx playwright install chromium` once or po
 run `npm run test:browser`. It serves files from `out/` in memory and fails on a missing
 or remote asset. It follows the Atlas links at four widths, checks for overlapping
 controls, selects an ECG, clears an empty search, changes the electrical phase
-and opens the prespecified null result. It checks the evidence panel on all six
-slides, including keyboard navigation, source paths, paper pages and the contents
-of downloaded notes. It does not request external sources. The build checks exported navigation
+and opens the prespecified null result. It also checks that the heart redraws,
+that the phase windows match the bundled ECG samples and that the chosen phase
+carries through to the participant page. At phone and desktop widths it changes
+a brain MRI slice and selects a named mask in both CT models. It checks the
+evidence panel on all six slides, including keyboard navigation, source paths,
+paper pages and the contents of downloaded notes. It does not request external
+sources. The build checks exported navigation
 files and adds flat page segments when Windows exports them in subdirectories.
 
 `npm test` is an alias for the build. There is no separate unit suite. Open `/results/?slide=null` and check the estimate and interval against the [CODE-15 result](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/reveal/CODE_CONFIRMATORY_RESULT.md). The build reproduces the viewer only. To check the frozen scorer and evidence files, follow the [research reproduction guide](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/REPRODUCE.md).
@@ -46,6 +50,22 @@ files and adds flat page segments when Windows exports them in subdirectories.
 - [Atlas viewer](https://jim4226.github.io/) lets you rotate a five-surface heart model, browse four brain MRI volumes and inspect 63 skeletal or 115 whole-body CT structures.
 - [Participant](https://jim4226.github.io/participant/) shows a lead-II trace and the phase clocks for each ECG. **A** measures the shared shift, **D** measures disagreement and **q** retains its direction.
 - [Results](https://jim4226.github.io/results/) has six slides. Use the arrow keys to step through the evidence. Copy the address to share a specific step, or open the [full narrative](https://jim4226.github.io/results/?view=full).
+
+### Trace a beat
+
+In Heart MRI, choose **Play phases** or select P, AV, QRS or ST–T. The shaded
+interval follows the model windows of the selected PTB-XL median beat. The
+walkthrough pauses on each phase for readability. Its timing does not represent
+a heartbeat. The AV step highlights only the PR segment because the reference
+model has no AV-node mesh. **Explore the ECG and its age estimates** opens that
+example and phase in Participant.
+
+Drag to turn the reference heart, or focus it and use the arrow keys. Use
+`+` and `-` to zoom, and `0` to reset the view. **Mesh** toggles the original
+triangle edges on the epicardium. Select a surface to inspect its geometry.
+The desktop label follows the center of its bounding box during rotation. If 3D
+is unavailable, a chart shows the four chamber volumes. Both CT views offer
+a **Region or structure** menu for selecting individual masks without a pointer.
 
 ### Audit a result
 
@@ -106,7 +126,9 @@ The [release record](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/
 app/
   page.tsx, participant/, results/   the three routes
   AtlasDashboard.tsx                 system selector for the Atlas viewer
-  HeartExplorer.tsx                  three.js viewer for the five heart surfaces
+  HeartExplorer.tsx, heartSurface.ts  three.js viewer for the five reference heart surfaces
+  HeartPhaseGuide.tsx                recorded median beat and phase windows
+  orbitLoop.ts                       shared on-demand rendering for the heart and CT viewers
   BrainMRIExplorer.tsx               in-browser NIfTI rendering (T1, tissue, DKT)
   AnatomyExplorer.tsx                three.js viewer for CT skeleton / whole-body meshes
   HumanVectorAtlas.tsx               participant ECG explorer

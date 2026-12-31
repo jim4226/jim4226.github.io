@@ -5,6 +5,7 @@ import { existsSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import profiles from "../app/data/ecgProfiles.json" with { type: "json" };
 
 const root = resolve(fileURLToPath(new URL("../out", import.meta.url)));
 const origin = "https://atlas.test";
@@ -69,6 +70,89 @@ async function checkTrace(page, width, { slide, finding, caveat, source, paperPa
   assert(await trigger.evaluate(el => el === document.activeElement), "Focus did not return to the button");
 }
 
+async function checkViewer(page, width, checkWidth) {
+  const heart = page.locator(".heart-explorer");
+  const canvas = heart.locator("canvas");
+  const mesh = heart.getByRole("button", { name: "Show epicardial mesh" });
+  const systems = page.getByRole("navigation", { name: "Anatomical system" });
+  const surfaces = heart.getByRole("navigation", { name: "Cardiac surface selection" });
+  const phases = heart.getByRole("group", { name: "Explanatory ECG localization" });
+  await heart.locator("button[aria-label='Reset view']:enabled").waitFor();
+  await checkWidth();
+  const stage = await canvas.boundingBox();
+  assert(stage && stage.height >= 200 && stage.y + stage.height / 2 < 850, "Heart is below the first screen");
+  await checkBoxes(systems.locator("button"), 4, width);
+  await checkBoxes(surfaces.locator("button"), 5, width);
+  await checkBoxes(phases.locator("button"), 5, width);
+  // Compare only the canvas after removing focus so a focus ring can't
+  // make an empty frame look like a successful material change.
+  const original = await canvas.screenshot();
+  await mesh.click();
+  assert.equal(await mesh.getAttribute("aria-pressed"), "false");
+  assert(!original.equals(await canvas.screenshot()), "Mesh toggle did not redraw the model");
+  await canvas.press("ArrowLeft");
+  await canvas.press("+");
+  await heart.getByRole("button", { name: "Reset view" }).click();
+  await surfaces.getByRole("button", { name: "Right atrium" }).click();
+  await heart.getByRole("heading", { name: "Right atrium" }).waitFor();
+  assert.match(await heart.innerText(), /98\.55/);
+
+  const record = profiles[0];
+  for (const phase of ["P", "AV", "QRS", "STT"]) {
+    await phases.locator(`button[data-phase="${phase}"]`).click();
+    const [from, to] = record.windows[phase === "AV" ? "PR" : phase];
+    const start = record.medianBeat[0][0];
+    const span = record.medianBeat.at(-1)[0] - start;
+    const window = heart.locator("figure rect");
+    assert(Math.abs(Number(await window.getAttribute("x")) - 600 * (from - start) / span) < .001);
+    assert(Math.abs(Number(await window.getAttribute("width")) - 600 * (to - from) / span) < .001);
+    if (phase === "AV") assert.match(await heart.innerText(), /no AV-node surface/);
+  }
+  await heart.getByRole("button", { name: "Play phases" }).click();
+  await heart.locator('button[data-phase="P"][aria-pressed="true"]').waitFor();
+  if (width === 1360) await heart.locator('button[data-phase="AV"][aria-pressed="true"]').waitFor();
+  await heart.getByRole("button", { name: "Stop", exact: true }).click();
+  await phases.locator('button[data-phase="anatomy"]').click();
+  assert.equal(await heart.locator("figure rect").count(), 0);
+
+  if (width !== 320 && width !== 1360) return;
+  await systems.getByRole("button", { name: /Brain MRI/i }).click();
+  await page.locator(".scan-ready").filter({ hasText: /volume ready/i }).waitFor();
+  await page.getByRole("button", { name: "Coronal" }).click();
+  await page.getByRole("slider", { name: "MRI slice" }).press("ArrowRight");
+  await page.getByLabel(/coronal MRI slice 130 of 256/i).waitFor();
+  await page.getByRole("button", { name: "DKT", exact: true }).click();
+  if (width === 320) {
+    const region = page.getByRole("combobox", { name: /MRI segmentation region/ });
+    await region.selectOption({ index: 1 });
+    await page.getByRole("heading", { name: await region.locator("option:checked").innerText() }).waitFor();
+  }
+  await checkWidth();
+  for (const [name, count, mask, value] of [
+    [/Skeleton CT/i, 63, "skull", "-0.079"],
+    [/Whole-body CT/i, 115, "heart", "+0.199"],
+  ]) {
+    await systems.getByRole("button", { name }).click();
+    await page.locator(".anatomy-ready").filter({ hasText: /segmentation ready/i }).waitFor();
+    const select = page.getByRole("combobox", { name: /Region or structure/i });
+    assert.equal(await select.locator('option[value^="mask:"]').count(), count);
+    await select.selectOption("mask:" + mask);
+    await page.locator(".anatomy-metrics").filter({ hasText: value }).waitFor();
+    const bounds = await page.locator(".anatomy-stage canvas").boundingBox();
+    const scale = await page.locator(".anatomy-scale").boundingBox();
+    assert(bounds && scale && scale.x >= 0 && scale.x + scale.width <= width, "Clipped CT scale");
+    assert(bounds.y + bounds.height / 2 < 850, "CT controls push the model off-screen");
+    await checkWidth();
+  }
+  await page.goBack();
+  await page.locator(".anatomy-ready").filter({ hasText: /segmentation ready/i }).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("system"), "skeleton");
+  await page.goto(origin + "/?participant=00420_hr");
+  await heart.getByText(/median of 8 beats/i).waitFor();
+  await phases.locator('button[data-phase="AV"]').click();
+  assert.match(await heart.locator("figcaption").innerText(), /-150 to -56 ms/);
+}
+
 async function check(browser, width) {
   const context = await browser.newContext({
     viewport: { width, height: 850 }, reducedMotion: "reduce", serviceWorkers: "block",
@@ -86,7 +170,7 @@ async function check(browser, width) {
       return route.fulfill({ status: 404, body: "Unbundled asset" });
     });
     const page = await context.newPage();
-    page.setDefaultTimeout(12000);
+    page.setDefaultTimeout(20000);
     page.on("pageerror", error => errors.push(error.message));
     const nav = page.locator('nav[aria-label="Atlas pages"]');
     const checkWidth = async () => {
@@ -95,9 +179,14 @@ async function check(browser, width) {
         "Page is wider than the viewport");
     };
     await page.goto(origin);
-    await page.locator(".heart-explorer canvas").first().waitFor();
-    await checkWidth();
-    await nav.getByRole("link", { name: /participant/i }).click();
+    await checkViewer(page, width, checkWidth);
+    if (width === 320 || width === 1360) {
+      await page.getByRole("link", { name: /Explore the ECG and its age estimates/ }).click();
+      await page.locator('.phase-selector button[aria-pressed="true"]').filter({ hasText: /AV conduction/ }).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("phase"), "AV");
+    } else {
+      await nav.getByRole("link", { name: /participant/i }).click();
+    }
     const panel = page.locator(".participant-filter-controls");
     await panel.waitFor();
     await checkWidth();
@@ -122,6 +211,7 @@ async function check(browser, width) {
     const phase = page.locator(".phase-selector button").first();
     await phase.click();
     assert.equal(await phase.getAttribute("aria-pressed"), "true");
+    await page.waitForURL(url => url.searchParams.get("phase") === "P");
     await nav.getByRole("link", { name: /^results$/i }).click();
     await page.waitForURL(url => url.pathname.startsWith("/results"));
     await page.getByRole("tab", { name: /locked null/i }).click();
@@ -155,7 +245,7 @@ async function check(browser, width) {
       }
     }
     assert.deepEqual(errors, []);
-    console.log("Atlas, filters, record selection, phase, results and evidence notes passed at " + width + "px.");
+    console.log("Atlas, ECG windows, filters, record selection, results and evidence notes passed at " + width + "px.");
   } catch (err) {
     if (errors.length) console.error(errors);
     throw err;

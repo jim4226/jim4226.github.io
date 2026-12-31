@@ -1,0 +1,370 @@
+.explorer {
+  --pad: clamp(18px, 1.9vw, 30px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 31vw, 450px);
+  background: #fff;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: clamp(620px, 73svh, 860px);
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at 50% 46%, #123c4b 0%, #0a2532 40%, #071821 70%, #06131c 95%);
+  color: #f3fcfa;
+  overflow: hidden;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(#89c6d414 1px, transparent 1px),
+    linear-gradient(90deg, #89c6d414 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse at center, #0004 32%, #000 62%, transparent 85%);
+}
+
+.heading, .guideHeading, .tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heading {
+  position: relative;
+  padding: var(--pad) var(--pad) 0;
+  align-items: flex-start;
+  z-index: 1;
+  pointer-events: none;
+}
+.tools { pointer-events: auto; }
+.tools button, .play {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  cursor: pointer;
+  border-radius: 7px;
+  font-size: .77rem;
+  font-weight: 540;
+  white-space: nowrap;
+  letter-spacing: -.01em;
+}
+.tools button {
+  color: #ccdfeb;
+  border: 1px solid #c1e5f03d;
+  background: #132e3a;
+}
+.tools button:disabled { opacity: .55; cursor: default; }
+.tools button[aria-pressed="true"] { color: #9ef4df; background: #104141; border-color: #589c90; }
+.tools button:enabled:hover { background: #265465; }
+.tools svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.kicker {
+  display: block;
+  color: var(--accent);
+  font: 500 .68rem/1.45 var(--mono);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.stage .kicker { color: #9fd2d2; }
+.heading h1, .inspector h2 {
+  margin: 5px 0 0;
+  font-weight: 520;
+  font-size: clamp(1.6rem, 2.35vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.volume {
+  position: absolute;
+  inset: 12px 0 131px;
+}
+.volume canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.volume canvas:active { cursor: grabbing; }
+.mobileSurface { display: none; }
+.callout {
+  position: absolute;
+  left: var(--anchor);
+  right: 5%;
+  height: 1px;
+  background: #d9fcf8a6;
+  box-shadow: 0 1px 1px #0523296e;
+  pointer-events: none;
+}
+.callout::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #143d3d;
+  box-shadow: 0 0 0 5px #ddfbff26;
+}
+.callout span {
+  position: absolute;
+  right: 0;
+  bottom: 9px;
+  text-align: right;
+  color: #f0fffc;
+  font-size: .86rem;
+  font-weight: 550;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px #04202a;
+}
+.callout small { display: block; color: #a2efe1; font: .72rem var(--mono); margin-top: 3px; }
+.callout[data-side="left"] { left: 5%; right: calc(100% - var(--anchor)); }
+.callout[data-side="left"]::before { left: auto; right: -4px; }
+.callout[data-side="left"] span { left: 0; right: auto; text-align: left; }
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  color: #b2ced7;
+}
+
+.volumes { width: min(480px, 100%); margin: 20px 0 0; font-size: .84rem; }
+.volumes figcaption { margin-bottom: 16px; text-align: left; color: #a8e8df; }
+.volumes div {
+  display: grid;
+  grid-template-columns: 7em 1fr 6em;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  text-align: left;
+}
+.volumes i { height: 6px; border-radius: 3px; }
+.volumes div span:last-child { text-align: right; font-family: var(--mono); }
+@media (max-width: 460px) {
+  .volumes { font-size: .71rem; }
+  .volumes div { margin: 8px 0; }
+}
+
+.surfacePicker {
+  margin: 0 var(--pad) var(--pad);
+  z-index: 1;
+}
+.surfacePicker p {
+  text-align: center;
+  margin: 0 0 15px;
+  color: #b2ccd5;
+  font-size: .775rem;
+}
+.surfacePicker p span { margin: 0 4px; }
+.surfacePicker nav {
+  margin: auto;
+  width: min(730px, 100%);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid #c0dfff30;
+  background: #142d3999;
+  backdrop-filter: blur(14px);
+}
+.surfacePicker button {
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  text-align: center;
+  padding: 10px 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+.surfacePicker button span { font: .7rem var(--mono); color: #99b6c3; }
+.surfacePicker button strong { font-size: .78rem; font-weight: 490; color: #e7f0f2; }
+.surfacePicker button:hover { background: #3e647752; }
+.surfacePicker button[aria-pressed="true"] {
+  background: #1e4c51;
+  border-color: #608f92;
+}
+.surfacePicker button[aria-pressed="true"] span { color: #82efd5; }
+.surfacePicker button[aria-pressed="true"] strong { color: #fff; }
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.guide, .measurements {
+  flex: 1 0 auto;
+  padding: var(--pad);
+}
+.inspector h2 { font-size: clamp(1.25rem, 1.58vw, 1.55rem); font-weight: 560; }
+.inspector p {
+  margin: 9px 0 0;
+  font-size: .8rem;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.inspector a {
+  display: inline-block;
+  color: var(--accent);
+  margin-top: 12px;
+  font-size: .8rem;
+  font-weight: 540;
+}
+.inspector .caption { margin-top: 14px; font-size: .89rem; color: #203b35; }
+.play {
+  padding: 0 10px;
+  background: #f4faf7;
+  color: var(--accent);
+  border: 1px solid #b9d6cd;
+}
+.play:hover { background: #dcefe8; }
+.play svg { width: 13px; }
+.trace {
+  margin: 18px 0 12px;
+  color: var(--phase);
+}
+.trace svg {
+  display: block;
+  width: 100%;
+  background:
+    linear-gradient(#176b5710 1px, transparent 1px),
+    linear-gradient(90deg, #176b5710 1px, transparent 1px), #f4f9f7;
+  background-size: 16px 16px;
+  background-position: center center;
+  border-radius: 6px;
+}
+.trace figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--quiet);
+  font: .665rem var(--mono);
+}
+.trace figcaption span:nth-child(2) { color: var(--phase); }
+.guide .phases {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  transform: none;
+  width: 100%;
+  margin: 0;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fafbf9;
+}
+.guide .phases button {
+  min-height: 38px;
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+  font: 500 .8rem var(--mono);
+  text-transform: none;
+  color: var(--quiet);
+  letter-spacing: 0;
+  border: none;
+  cursor: pointer;
+}
+.guide .phases button:hover { background: #e8f0eb; }
+.guide .phases button[aria-pressed="true"] { color: #fff; background: var(--phase); }
+.measurements { background: #f9faf8; border-top: 1px solid var(--rule); }
+.measurements code { font: .725rem var(--mono); }
+.measurements dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 15px 0;
+  padding: 12px 0;
+  gap: 12px;
+  border-block: 1px solid var(--rule);
+}
+.measurements dt { color: var(--quiet); font-size: .745rem; }
+.measurements dd {
+  margin: 2px 0 0;
+  font-size: 1.12rem;
+  font-weight: 530;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.038em;
+}
+.measurements small { font-size: .76rem; font-weight: 450; color: var(--quiet); }
+.measurements a { font-size: .73rem; }
+
+@media (max-height: 890px) and (min-width: 891px) {
+  .explorer { --pad: 17px; }
+  .stage { min-height: 600px; }
+  .volume { inset: 0 0 114px; }
+  .measurements dl { margin: 10px 0; gap: 7px; padding: 8px 0; }
+  .inspector p { line-height: 1.4; }
+  .inspector .caption, .inspector a { margin-top: 8px; }
+  .trace { margin: 10px 0; }
+  .trace svg { max-height: 76px; }
+}
+@media (max-width: 700px), (min-width: 891px) and (max-width: 1100px) {
+  .callout { display: none; }
+  .mobileSurface { display: block; margin-top: 4px; font-size: .735rem; color: #9adfcf; }
+}
+@media (max-width: 1080px) {
+  .tools span { display: none; }
+  .surfacePicker button strong { font-size: .72rem; }
+  .surfacePicker button { min-height: 64px; }
+}
+
+@media (max-width: 890px) {
+  .explorer { grid-template-columns: 100%; }
+  .stage { min-height: clamp(380px, 88vw, 560px); }
+  .volume { inset: 35px 0 119px; }
+  .inspector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .measurements { border-top: none; border-left: 1px solid var(--rule); }
+  .surfacePicker button { min-height: 52px; }
+  .guideHeading { flex-wrap: wrap; }
+}
+
+@media (max-width: 700px) {
+  .explorer { --pad: 16px; }
+  .inspector { grid-template-columns: 1fr; }
+  .measurements { border-left: none; border-top: 1px solid var(--rule); }
+  .tools { gap: 5px; }
+  .tools button { padding: 0 10px; }
+  .stage { min-height: clamp(375px, 99vw, 510px); }
+  .heading h1 { font-size: 1.32rem; }
+  .surfacePicker button { min-height: 44px; padding-block: 6px; }
+  .surfacePicker button strong { display: none; }
+  .surfacePicker button span { font-size: .855rem; }
+  .surfacePicker p { font-size: .68rem; margin-bottom: 9px; }
+  .surfacePicker p span { margin: 0 1px; }
+  .volume { inset: 42px 0 90px; }
+  .kicker { font-size: .61rem; }
+  .trace { margin-top: 12px; }
+  .guideHeading { gap: 6px; }
+  .trace figcaption { font-size: .62rem; }
+}
+@media (max-width: 374px) {
+  .explorer { --pad: 12px; }
+  .stage { min-height: 368px; }
+  .heading h1, .inspector h2 { font-size: 1.09rem; }
+  .kicker { font-size: .57rem; letter-spacing: .035em; }
+  .play { font-size: .71rem; padding-inline: 6px; gap: 3px; }
+  .surfacePicker p { font-size: .625rem; }
+  .trace figcaption { font-size: .55rem; }
+}

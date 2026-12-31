@@ -1225,8 +1225,7 @@ body:has(.atlas-dashboard) {
 .scan-scrubber,
 .scan-opacity > span,
 .scan-proof > span,
-.scan-boundary > span,
-.heart-proof > span {
+.scan-boundary > span {
   font-family: "JetBrains Mono", monospace;
   font-size: .55rem;
   letter-spacing: .16em;
@@ -1509,8 +1508,7 @@ body:has(.atlas-dashboard) {
 
 .scan-layer-tabs,
 .scan-view-tabs,
-.atlas-dashboard .anatomy-mode-toggle,
-.heart-phase-tabs {
+.atlas-dashboard .anatomy-mode-toggle {
   margin: 0 16px 22px;
   padding: 4px;
   display: flex;
@@ -1523,8 +1521,7 @@ body:has(.atlas-dashboard) {
 
 .scan-layer-tabs button,
 .scan-view-tabs button,
-.atlas-dashboard .anatomy-mode-toggle button,
-.heart-phase-tabs button {
+.atlas-dashboard .anatomy-mode-toggle button {
   min-width: 0;
   padding: 7px 9px;
   flex: 1;
@@ -1541,8 +1538,7 @@ body:has(.atlas-dashboard) {
 
 .scan-layer-tabs button[aria-pressed="true"],
 .scan-view-tabs button[aria-pressed="true"],
-.atlas-dashboard .anatomy-mode-toggle button[aria-pressed="true"],
-.heart-phase-tabs button[aria-pressed="true"] {
+.atlas-dashboard .anatomy-mode-toggle button[aria-pressed="true"] {
   color: #007e60;
   background: rgba(0, 166, 126, .1);
 }
@@ -1574,8 +1570,7 @@ body:has(.atlas-dashboard) {
   transform: translateX(-50%);
 }
 
-.mri-canvas-wrap,
-.heart-canvas-wrap {
+.mri-canvas-wrap {
   position: relative;
   width: min(70%, 580px);
   aspect-ratio: 1;
@@ -1593,8 +1588,6 @@ body:has(.atlas-dashboard) {
   box-shadow: 0 14px 40px rgba(0, 0, 0, .08);
 }
 
-.heart-canvas-wrap { width: min(82%, 640px); margin-top: 18px; }
-.heart-canvas-wrap canvas,
 .atlas-dashboard .anatomy-stage canvas {
   width: 100%;
   height: 100%;
@@ -1603,7 +1596,6 @@ body:has(.atlas-dashboard) {
   cursor: grab;
   touch-action: none;
 }
-.heart-canvas-wrap canvas:active,
 .atlas-dashboard .anatomy-stage canvas:active { cursor: grabbing; }
 
 .mri-orientation-label {
@@ -1695,16 +1687,14 @@ body:has(.atlas-dashboard) {
 }
 
 .scan-metrics,
-.atlas-dashboard .anatomy-metrics,
-.heart-metrics {
+.atlas-dashboard .anatomy-metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
 }
 
 .scan-metrics > div,
-.atlas-dashboard .anatomy-metrics > div,
-.heart-metrics > div {
+.atlas-dashboard .anatomy-metrics > div {
   min-width: 0;
   min-height: 76px;
   padding: 11px;
@@ -1717,8 +1707,7 @@ body:has(.atlas-dashboard) {
 }
 
 .scan-metrics span,
-.atlas-dashboard .anatomy-metrics span,
-.heart-metrics span {
+.atlas-dashboard .anatomy-metrics span {
   color: #969690;
   font-family: "JetBrains Mono", monospace;
   font-size: .48rem;
@@ -1727,8 +1716,7 @@ body:has(.atlas-dashboard) {
 }
 
 .scan-metrics strong,
-.atlas-dashboard .anatomy-metrics strong,
-.heart-metrics strong {
+.atlas-dashboard .anatomy-metrics strong {
   overflow: hidden;
   color: var(--atlas-green);
   font-family: "JetBrains Mono", monospace;
@@ -1739,8 +1727,7 @@ body:has(.atlas-dashboard) {
 }
 
 .scan-metrics small,
-.atlas-dashboard .anatomy-metrics small,
-.heart-metrics small { color: #9a9a95; font-size: .55rem; }
+.atlas-dashboard .anatomy-metrics small { color: #9a9a95; font-size: .55rem; }
 
 .scan-source-slices {
   margin-top: 18px;
@@ -1760,7 +1747,6 @@ body:has(.atlas-dashboard) {
 
 .scan-proof,
 .scan-boundary,
-.heart-proof,
 .atlas-dashboard .anatomy-proof,
 .atlas-dashboard .anatomy-association {
   margin-top: 16px;
@@ -1773,7 +1759,6 @@ body:has(.atlas-dashboard) {
 
 .scan-proof p,
 .scan-boundary p,
-.heart-proof p,
 .atlas-dashboard .anatomy-proof p,
 .atlas-dashboard .anatomy-association p {
   margin: 5px 0 0;
@@ -1785,8 +1770,7 @@ body:has(.atlas-dashboard) {
 .scan-boundary > span { color: var(--atlas-indigo); }
 
 .scan-detail > a,
-.atlas-dashboard .anatomy-detail > a,
-.heart-detail > a {
+.atlas-dashboard .anatomy-detail > a {
   margin-top: 16px;
   display: inline-block;
   color: #777771;
@@ -1842,141 +1826,6 @@ body:has(.atlas-dashboard) {
 
 .atlas-dashboard .anatomy-association { display: flex; align-items: flex-start; gap: 9px; }
 .atlas-dashboard .anatomy-association > span { width: 7px; height: 34px; flex: 0 0 auto; border-radius: 3px; }
-
-.heart-phase-tabs {
-  position: absolute;
-  z-index: 4;
-  top: 14px;
-  left: 50%;
-  width: min(calc(100% - 32px), 440px);
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  transform: translateX(-50%);
-  box-shadow: 0 8px 24px rgba(50, 54, 52, .06);
-}
-
-.heart-phase-tabs .heart-phase-option {
-  min-height: 32px;
-  padding-inline: 7px;
-  white-space: nowrap;
-  transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
-}
-
-.heart-phase-tabs .phase-atrial:hover { color: #c85f54; background: rgba(200, 95, 84, .07); }
-.heart-phase-tabs .phase-av:hover { color: #a56c12; background: rgba(183, 123, 23, .07); }
-.heart-phase-tabs .phase-ventricular:hover { color: #4768ad; background: rgba(71, 104, 173, .07); }
-.heart-phase-tabs .phase-recovery:hover { color: #b93172; background: rgba(185, 49, 114, .07); }
-
-.heart-explorer .scan-stage {
-  padding-top: 64px;
-  justify-content: flex-start;
-  transition: background-color 180ms ease;
-}
-
-.heart-explorer .heart-canvas-wrap {
-  width: min(76%, 520px);
-  margin: 0 auto 8px;
-}
-
-.heart-explorer[data-phase-tone="atrial"] .scan-stage { background-color: #f5efeb; }
-.heart-explorer[data-phase-tone="av"] .scan-stage { background-color: #f4f0e7; }
-.heart-explorer[data-phase-tone="ventricular"] .scan-stage { background-color: #edf0f5; }
-.heart-explorer[data-phase-tone="recovery"] .scan-stage { background-color: #f5edf1; }
-
-.heart-region-key {
-  position: absolute;
-  z-index: 4;
-  right: 18px;
-  bottom: 17px;
-  left: 18px;
-  padding: 9px 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: #81817b;
-  background: rgba(255, 255, 255, .82);
-  border: 1px solid rgba(0, 0, 0, .06);
-  border-radius: 6px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: .52rem;
-  backdrop-filter: blur(8px);
-}
-
-.heart-region-key strong { color: var(--atlas-green); font-weight: 400; }
-
-.heart-record strong {
-  color: var(--atlas-ink);
-  font-family: "JetBrains Mono", monospace;
-  font-size: .66rem;
-  font-weight: 400;
-}
-
-.heart-source-note {
-  margin: 22px 18px 0;
-  padding: 11px;
-  display: grid;
-  gap: 5px;
-  color: #868680;
-  background: rgba(0, 0, 0, .025);
-  border: 1px solid rgba(0, 0, 0, .055);
-  border-radius: 6px;
-  font-size: .6rem;
-  line-height: 1.45;
-}
-
-.heart-source-note strong {
-  color: #666660;
-  font-family: "JetBrains Mono", monospace;
-  font-size: .52rem;
-  font-weight: 400;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
-.heart-view-label {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  padding: 6px 8px;
-  color: #787872;
-  background: rgba(255, 255, 255, .78);
-  border: 1px solid rgba(0, 0, 0, .055);
-  border-radius: 4px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: .49rem;
-  letter-spacing: .08em;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.heart-phase-readout {
-  margin: 0 22px 8px;
-  padding: 10px 12px;
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 12px;
-  color: #777771;
-  background: rgba(255, 255, 255, .78);
-  border: 1px solid rgba(0, 0, 0, .06);
-  border-radius: 6px;
-}
-
-.heart-phase-readout > span {
-  font-family: "JetBrains Mono", monospace;
-  font-size: .62rem;
-}
-
-.heart-phase-readout strong { color: var(--atlas-ink); font-size: .68rem; font-weight: 500; }
-.heart-phase-readout p { margin: 3px 0 0; font-size: .58rem; line-height: 1.4; }
-.heart-phase-disclaimer {
-  margin: 0 22px 16px;
-  color: #858580;
-  font-size: .56rem;
-  line-height: 1.45;
-  text-align: center;
-}
-.heart-phase-disclaimer strong { color: #686862; font-weight: 500; }
 
 .scan-source-slices > div {
   min-width: 0;
@@ -2603,8 +2452,7 @@ body:has(.story-site) {
 
 .scan-layer-tabs,
 .scan-view-tabs,
-.atlas-dashboard .anatomy-mode-toggle,
-.heart-phase-tabs {
+.atlas-dashboard .anatomy-mode-toggle {
   padding: 2px;
   background: rgba(255, 255, 255, .9);
   border-color: #d9dedc;
@@ -2613,12 +2461,10 @@ body:has(.story-site) {
 }
 .scan-layer-tabs button,
 .scan-view-tabs button,
-.atlas-dashboard .anatomy-mode-toggle button,
-.heart-phase-tabs button { border-radius: 2px; }
+.atlas-dashboard .anatomy-mode-toggle button { border-radius: 2px; }
 .scan-layer-tabs button[aria-pressed="true"],
 .scan-view-tabs button[aria-pressed="true"],
-.atlas-dashboard .anatomy-mode-toggle button[aria-pressed="true"],
-.heart-phase-tabs button[aria-pressed="true"] {
+.atlas-dashboard .anatomy-mode-toggle button[aria-pressed="true"] {
   color: #007e60;
   background: rgba(0, 166, 126, .065);
 }
@@ -2635,11 +2481,7 @@ body:has(.story-site) {
 .mri-canvas-wrap canvas { box-shadow: none; }
 .mri-orientation-label,
 .atlas-dashboard .anatomy-stage-label,
-.atlas-dashboard .anatomy-scale,
-.heart-region-key,
-.heart-view-label,
-.heart-phase-readout,
-.heart-source-note {
+.atlas-dashboard .anatomy-scale {
   border-color: #d9dedc;
   border-radius: 3px;
   box-shadow: none;
@@ -2653,19 +2495,16 @@ body:has(.story-site) {
   border-color: #e2e4e1;
 }
 .scan-metrics > div,
-.atlas-dashboard .anatomy-metrics > div,
-.heart-metrics > div {
+.atlas-dashboard .anatomy-metrics > div {
   min-height: 78px;
   background: #fff;
   border-color: #dfe2df;
   border-radius: 3px;
 }
 .scan-metrics strong,
-.atlas-dashboard .anatomy-metrics strong,
-.heart-metrics strong { color: #3d3dcc; }
+.atlas-dashboard .anatomy-metrics strong { color: #3d3dcc; }
 .scan-proof,
 .scan-boundary,
-.heart-proof,
 .atlas-dashboard .anatomy-proof,
 .atlas-dashboard .anatomy-association {
   background: #fff;
@@ -2674,7 +2513,6 @@ body:has(.story-site) {
 }
 .scan-proof { border-left: 2px solid #00a67e; }
 .scan-boundary { border-left: 2px solid #3d3dcc; }
-.heart-source-note { background: #fff; }
 
 .participant-dashboard .participant-filter-controls .scan-record-select,
 .participant-dashboard .participant-no-results,
@@ -3095,23 +2933,5 @@ body:has(.story-site) {
     min-width: 0;
     scroll-snap-align: start;
     padding: 8px 12px;
-  }
-  .heart-explorer .scan-nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-bottom: 0;
-  }
-  .heart-explorer .scan-nav button { padding: 8px; gap: 4px; min-height: 46px; }
-  .heart-explorer .scan-nav button strong { font-size: .69rem; white-space: normal; }
-  .heart-explorer .scan-nav button small { display: none; }
-  .heart-explorer .scan-stage { min-height: min(440px, 110vw); padding-top: 58px; }
-  .heart-explorer .heart-source-note {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 8px 12px;
-    font-size: .68rem;
-    color: #4e5755;
-    border: 0;
-    border-top: 1px solid #e2e4e1;
   }
 }
